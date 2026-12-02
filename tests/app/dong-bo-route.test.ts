@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bangMau } from "../modules/sheet/fixtures/bang-mau";
-import { bangSanSang } from "../modules/sheet/fixtures/bang-san-sang";
+import {
+  TM_XU_LY_A, TM_XU_LY_B, TM_XU_LY_DA_BAN, bangSanSang,
+} from "../modules/sheet/fixtures/bang-san-sang";
 
 /**
  * Ba cong nhan du lieu tu Google Apps Script. Diem chung phai giu:
@@ -308,6 +310,38 @@ describe("POST /api/dong-bo/thieu-anh", () => {
     expect(tongAnh).toBe(new Set(thieu).size);
     expect(tongThieu).toBe(thieu.length);
   });
+
+  it("noi anh cua mon Ready to ship CHUA BAN vao SAU anh tab Catalogue-OL", async () => {
+    const coSanSang = {
+      ...anhThuMuc,
+      [TM_XU_LY_A]: [{ fileId: "rts-anh-1", ten: "r.jpg" }],
+      [TM_XU_LY_DA_BAN]: [{ fileId: "rts-da-ban", ten: "s.jpg" }],
+    };
+    taiVe.mockImplementation(async (khoa: string) =>
+      Buffer.from(
+        JSON.stringify(
+          khoa === "dong-bo/bang.json" ? bangMau
+            : khoa === "dong-bo/bang-san-sang.json" ? bangSanSang
+              : coSanSang,
+        ),
+        "utf8",
+      ),
+    );
+    const { thieu } = (await (await thieuAnh.POST(goi("thieu-anh", {}))).json()) as { thieu: string[] };
+    expect(thieu).toContain("rts-anh-1");
+    expect(thieu).not.toContain("rts-da-ban");
+    expect(thieu.indexOf("rts-anh-1")).toBeGreaterThan(thieu.indexOf("thuvien2"));
+  });
+
+  it("chua co tep Ready to ship thi hang doi anh nhu cu", async () => {
+    taiVe.mockImplementation(async (khoa: string) => {
+      if (khoa === "dong-bo/bang-san-sang.json") throw new Error("khong co");
+      return Buffer.from(JSON.stringify(khoa === "dong-bo/bang.json" ? bangMau : anhThuMuc), "utf8");
+    });
+    const res = await thieuAnh.POST(goi("thieu-anh", {}));
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { thieu: string[] }).thieu).toContain("thuvien1");
+  });
 });
 
 describe("POST /api/dong-bo/anh", () => {
@@ -558,5 +592,33 @@ describe("liet ke thu muc theo lo", () => {
     expect(ghi).toBeDefined();
     const luc = JSON.parse((ghi![1] as Buffer).toString("utf8")) as Record<string, string>;
     expect(Number.isFinite(Date.parse(luc.moi))).toBe(true);
+  });
+
+  it("thieu-thu-muc: cong thu muc cua mon Ready to ship CHUA BAN, sau tab chinh", async () => {
+    taiVe.mockImplementation(async (khoa: string) =>
+      Buffer.from(
+        JSON.stringify(
+          khoa === "dong-bo/bang.json" ? bangMau
+            : khoa === "dong-bo/bang-san-sang.json" ? bangSanSang
+              : {},
+        ),
+        "utf8",
+      ),
+    );
+    const r = await hoi();
+    expect(r.thieu).toContain(TM_XU_LY_A);
+    expect(r.thieu).toContain(TM_XU_LY_B);
+    expect(r.thieu).not.toContain(TM_XU_LY_DA_BAN);
+    expect(r.thieu.indexOf("1QqXuLy0000000000000000000000")).toBeLessThan(r.thieu.indexOf(TM_XU_LY_A));
+  });
+
+  it("thieu-thu-muc: chua co tep Ready to ship thi nhu cu", async () => {
+    taiVe.mockImplementation(async (khoa: string) => {
+      if (khoa === "dong-bo/bang-san-sang.json") throw new Error("khong co");
+      return Buffer.from(JSON.stringify(khoa === "dong-bo/bang.json" ? bangMau : {}), "utf8");
+    });
+    const r = await hoi();
+    expect(r.thieu.length).toBeGreaterThan(0);
+    expect(r.thieu).not.toContain(TM_XU_LY_A);
   });
 });

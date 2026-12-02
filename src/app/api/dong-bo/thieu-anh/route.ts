@@ -4,7 +4,9 @@ import { lietKeTen, taiVe } from "@/modules/media/storage";
 import { anhXaBang, type OTho } from "@/modules/sheet/catalogue.mapper";
 import { anhCanDongBo } from "@/modules/sheet/anh-can-dong-bo";
 import type { AnhTrongThuMuc } from "@/modules/sheet/drive.client";
-import { KHOA_ANH_THU_MUC, KHOA_BANG, LoiChuaBatDongBo, kiemKhoa } from "@/modules/sheet/dong-bo";
+import {
+  KHOA_ANH_THU_MUC, KHOA_BANG, LoiChuaBatDongBo, docMonSanSangConHang, kiemKhoa,
+} from "@/modules/sheet/dong-bo";
 
 /**
  * Tra lai nhung anh CHUA co trong bo dem, tinh tu chinh ban chup vua duoc day
@@ -59,7 +61,9 @@ export async function POST(req: Request): Promise<Response> {
     return Response.json({ loi: "chua_co_bang" }, { status: 409, headers: KHONG_LUU_DEM });
   }
 
-  const thuTu = anhCanDongBo(anhXaBang(bang), anhThuMuc);
+  // Mon Ready to ship chua ban noi vao SAU tab Catalogue-OL: mau dang chay cho khach
+  // van duoc nap anh truoc. Mon da ban khong ton them mot luot nap nao.
+  const thuTu = anhCanDongBo([...anhXaBang(bang), ...(await docMonSanSangConHang())], anhThuMuc);
 
   // Doi chieu bang KHOA DAY DU do chinh dungKhoaAnhSheet dung ra, khong tu ghep
   // lai chuoi o day: cach dat ten bo dem chi duoc dinh nghia o MOT noi, khong

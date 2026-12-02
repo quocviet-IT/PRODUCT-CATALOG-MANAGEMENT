@@ -5,6 +5,7 @@ import {
   LoiChuaBatDongBo,
   docAnhThuMuc,
   docLucThuMuc,
+  docMonSanSangConHang,
   kiemKhoa,
 } from "@/modules/sheet/dong-bo";
 import { luotLietKe, thuMucCanLietKe } from "@/modules/sheet/thu-muc-can-liet-ke";
@@ -56,6 +57,9 @@ export async function POST(req: Request): Promise<Response> {
   const lucLietKe = await docLucThuMuc();
   const canCo: string[] = [];
   for (const d of anhXaBang(bang)) if (d.idThuMuc) canCo.push(d.idThuMuc);
+  // Mon Ready to ship CHUA BAN (02/12/2026): thu muc "Hinh da xu ly" cua chung di chung
+  // hang doi, xep SAU tab chinh. Chua co tep Ready to ship thi khong them gi.
+  for (const d of await docMonSanSangConHang()) if (d.idThuMuc) canCo.push(d.idThuMuc);
 
   const canLam = thuMucCanLietKe(canCo, daCo, lucLietKe, Date.now());
   const thieu = luotLietKe(canLam);
