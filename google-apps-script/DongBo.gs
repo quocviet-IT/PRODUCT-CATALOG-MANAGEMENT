@@ -311,16 +311,22 @@ function boPhamViA1_(tab) {
 /**
  * Doc MOT tab. Tu 02/12/2026 script doc hai tab (Catalogue-OL va Ready to ship) nen
  * ten tab la tham so; bo trong thi doc tab chinh (Script Property TAB).
+ *
+ * `daMoBang`: lan doc thu hai trong cung luot thi KHONG mo bang lai. Mo bang ton gio chay
+ * (dongBoBang chay 1.440 luot/ngay, han muc gio chay dung chung moi job), ma lan mo dau
+ * da lam xong ca hai viec ben duoi.
  */
-function docBangTho_(c, tab) {
+function docBangTho_(c, tab, daMoBang) {
   // Mo bang bang SpreadsheetApp truoc, vi hai le do:
   //  1. Bao loi ro rang ngay khi SHEET_ID sai hoac quyen bi thu hoi, thay vi
   //     mot ma 404 tho tu REST API.
   //  2. Apps Script quyet dinh xin quyen gi bang cach DOC MA NGUON. Chi goi
   //     UrlFetchApp thi no khong biet script can quyen bang tinh, va token
   //     ScriptApp.getOAuthToken() se thieu pham vi do.
-  var ten = SpreadsheetApp.openById(c.sheetId).getName();
-  Logger.log('Bang tinh: ' + ten);
+  if (!daMoBang) {
+    var ten = SpreadsheetApp.openById(c.sheetId).getName();
+    Logger.log('Bang tinh: ' + ten);
+  }
 
   var url =
     'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(c.sheetId) +
@@ -436,7 +442,7 @@ function dongBoBang() {
  */
 function dongBoSanSang_(c) {
   try {
-    var hang = docBangTho_(c, c.tabSanSang);
+    var hang = docBangTho_(c, c.tabSanSang, true);
     var kq = goiWeb_(c, '/api/dong-bo/san-sang', { hang: hang });
     Logger.log(
       kq.doiBang

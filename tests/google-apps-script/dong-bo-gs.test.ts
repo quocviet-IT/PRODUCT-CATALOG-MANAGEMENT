@@ -45,6 +45,7 @@ function dungScript(tuy: TuyChon) {
   ]);
   const goi: { duong: string; than: unknown }[] = [];
   const tabDaDoc: string[] = [];
+  let soLanMoBang = 0;
   const phanHoi = (ma: number, noiDung: unknown) => ({
     getResponseCode: () => ma,
     getContentText: () => JSON.stringify(noiDung),
@@ -65,7 +66,12 @@ function dungScript(tuy: TuyChon) {
       }),
     },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
-    SpreadsheetApp: { openById: () => ({ getName: () => "ONLINE CATALOGUE" }) },
+    SpreadsheetApp: {
+      openById: () => {
+        soLanMoBang++;
+        return { getName: () => "ONLINE CATALOGUE" };
+      },
+    },
     ScriptApp: {
       getOAuthToken: () => "token-gia",
       getProjectTriggers: () => [],
@@ -156,6 +162,8 @@ function dungScript(tuy: TuyChon) {
     thuocTinh,
     /** Pham vi A1 cua tung lan doc Sheets API, theo thu tu. */
     tabDaDoc: () => [...tabDaDoc],
+    /** So lan script mo bang tinh bang SpreadsheetApp (ton gio chay). */
+    soLanMoBang: () => soLanMoBang,
   };
 }
 
@@ -374,5 +382,12 @@ describe("DongBo.gs — tab Ready to ship", () => {
     const s = dungScript({ doiBang: false, tabSanSangMat: true });
     expect(s.chay("dongBoBang")).toEqual({ doiBang: false, soDong: 12 });
     expect(s.duong()).toEqual(["/api/dong-bo/du-lieu"]);
+  });
+
+  it("moi luot dongBoBang chi mo bang tinh MOT lan, du doc hai tab", () => {
+    const s = dungScript({ doiBang: false });
+    s.chay("dongBoBang");
+    expect(s.tabDaDoc()).toHaveLength(2);
+    expect(s.soLanMoBang()).toBe(1);
   });
 });
