@@ -31,7 +31,8 @@ công ty. Hai đường kia đều phải để một khoá riêng tư nằm tr�
 
 ```
 Apps Script (chạy trong Google)
-   │  mỗi PHÚT    — dongBoBang: đọc bảng tính Catalogue-OL, kèm chip Drive (~2 giây)
+   │  mỗi PHÚT    — dongBoBang: đọc bảng tính Catalogue-OL, kèm chip Drive (~2 giây),
+   │                rồi tab "Catalogue - OL Ready to ship" (từ 02/12/2026)
    │                bảng vừa ĐỔI → nối luôn: liệt kê thư mục cột Q MỚI + đẩy ảnh
    │  mỗi 10 PHÚT — dongBoThuMuc: liệt kê thư mục ảnh (mới trước, rồi quá 30 phút)
    │  mỗi 5 PHÚT  — dongBoAnh: bù ảnh còn thiếu vào bộ đệm
@@ -42,6 +43,7 @@ Supabase Storage:  dong-bo/bang.json
                    dong-bo/anh-thu-muc.json
                    dong-bo/thu-muc-luc.json
                    dong-bo/trang-thai.json
+                   dong-bo/bang-san-sang.json, dong-bo/trang-thai-san-sang.json
                    sheet-cache/<id>-600.webp, <id>-1400.webp
    ▼
 Web đọc từ đây. Không gọi Google lần nào nữa.
@@ -56,18 +58,19 @@ không tốn thêm lời gọi nào. Mỗi việc nặng giữ một "chỗ" (Sc
 `CHO_THU_MUC`, `CHO_ANH`, hạn 6 phút) để hai lượt không cùng tải một ảnh; dấu
 `CAN_NOI` nhắc lượt sau làm nốt khi chỗ đang bận.
 
-Bốn cổng nhận:
+Các cổng nhận:
 
 | Cổng | Việc |
 |---|---|
 | `POST /api/dong-bo/du-lieu` | Nhận bảng thô, lưu lại. Bỏ qua `anhThuMuc` nếu có. |
-| `POST /api/dong-bo/thieu-thu-muc` | Trả về thư mục ảnh **chưa** liệt kê (`soMoi`), rồi thư mục đã liệt kê **quá 30 phút** — tối đa 30 cái mỗi lượt. |
+| `POST /api/dong-bo/thieu-thu-muc` | Trả về thư mục ảnh **chưa** liệt kê (`soMoi`), rồi thư mục đã liệt kê **quá 30 phút** — tối đa 30 cái mỗi lượt. Gồm cả thư mục / ảnh của món Ready to ship **chưa bán**, xếp sau tab Catalogue-OL. |
 | `POST /api/dong-bo/anh-thu-muc` | Nhận một lô thư mục vừa liệt kê và **gộp** vào bản đồ đã có. |
-| `POST /api/dong-bo/thieu-anh` | Trả về những ảnh chưa có trong bộ đệm, ảnh đại diện xếp trước. |
+| `POST /api/dong-bo/thieu-anh` | Trả về những ảnh chưa có trong bộ đệm, ảnh đại diện xếp trước. Gồm cả thư mục / ảnh của món Ready to ship **chưa bán**, xếp sau tab Catalogue-OL. |
 | `POST /api/dong-bo/anh` | Nhận ảnh, thu nhỏ thành 600px và 1400px, cất vào bộ đệm. |
+| `POST /api/dong-bo/san-sang` | Nhận bảng thô tab Ready to ship (từ 02/12/2026), kiểm bằng bộ đọc riêng trước khi lưu. Nhận cả bảng 0 món. |
 
-Cả bốn đều đòi khoá bí mật trong header `Authorization`. **Không khai biến
-`DONG_BO_SECRET` thì cả bốn TẮT hẳn** — trả về 503, không bao giờ được hiểu
+Mọi cổng đều đòi khoá bí mật trong header `Authorization`. **Không khai biến
+`DONG_BO_SECRET` thì mọi cổng TẮT hẳn** — trả về 503, không bao giờ được hiểu
 "thiếu khoá" thành "không cần khoá".
 
 Tại sao máy chủ tự suy ra thư mục thay vì để script tự tìm cột: tên cột của bảng
@@ -83,6 +86,29 @@ trong một hàm nên nó chết giữa chừng và không bao giờ tới bư�
 đồ thư mục đóng băng ở 65 cái, và 1.625 mẫu mất sạch thư viện ảnh. Vì chia lô nên
 cổng `anh-thu-muc` phải **gộp thêm**, không được ghi đè — ghi đè là mỗi lượt xoá
 sạch công của lượt trước.
+
+### Tab Ready to ship (từ 02/12/2026)
+
+Màn `/admin/catalogue-sheet` có link **READY TO SHIP** cạnh TABLE và IMAGE GRID, hiện
+các món còn hàng của tab "Catalogue - OL Ready to ship". Mỗi phút, ngay sau tab chính,
+`dongBoBang` đọc tab này và đẩy lên `POST /api/dong-bo/san-sang`.
+
+- **Tên tab viết sẵn trong script.** Chỉ khi tab đổi tên mới cần thêm Script Property
+  `TAB_SAN_SANG` = tên mới.
+- **Lỗi phần này không làm hỏng tab chính.** Tab đổi tên, mất cột bắt buộc hay web
+  từ chối đều chỉ ghi một dòng `READY TO SHIP loi …` trong nhật ký; tab Catalogue-OL
+  vẫn đồng bộ như thường, web giữ bản Ready to ship cũ.
+- **Cột bắt buộc:** SKU, Mã, Chi tiết sản phẩm, Loại, Chất liệu, Hình đã xử lý. Dòng
+  tiêu đề được tìm trong 5 dòng đầu, nên chèn thêm dòng trên cùng không sao.
+- **Khoá là cột Mã.** Món cùng mã gộp một thẻ gửi khách, thẻ liệt kê từng món. Món
+  chưa có mã vẫn hiện nhưng không chọn được; điền Mã là chọn được sau khoảng một phút.
+- **Ô Sold có chữ = đã bán:** ẩn khỏi danh sách và không nạp ảnh nữa. Catalogue đã gửi
+  khách giữ nguyên.
+- **Ảnh tới khách chỉ lấy từ cột "Hình đã xử lý".** Thư mục ảnh thô (cột Link folder)
+  chỉ là link mở Drive cho sale, không bao giờ được nạp lên web.
+- **Kiểm:** Executions có dòng `Ready to ship khong doi (N mon)` hoặc
+  `READY TO SHIP DA DOI -> da day N mon.`; màn READY TO SHIP ghi
+  *"Tab Ready to ship · cập nhật lúc …"*.
 
 ---
 
@@ -208,6 +234,10 @@ dòng chữ nhỏ dưới tiêu đề ghi *"Bản chụp bảng tính, Apps Scri
 | `tra ve 422: {"loi":"bang_khong_doc_duoc"}` | Bảng tính vừa đổi tên cột bắt buộc | Xem `chiTiet` trong log — nó ghi rõ thiếu cột nào. Đổi tên cột về như cũ, hoặc báo để thêm tên mới vào `catalogue.mapper.ts` |
 | `Khong liet ke duoc thu muc <id>` | Thư mục bị xoá hoặc đổi quyền | Không sao, 64 thư mục kia vẫn lên. Sửa link trong bảng tính khi rảnh |
 | `X tam hong` | Ảnh hỏng, hoặc Drive không cấp thumbnail | Xem tên tệp trong log |
+| `READY TO SHIP loi (tab "…") … Khong doc duoc bang tinh (400)` | Tab Ready to ship bị đổi tên hoặc xoá | Đổi tên tab về như cũ, hoặc thêm Script Property `TAB_SAN_SANG` = tên mới |
+| `READY TO SHIP loi … /api/dong-bo/san-sang tra ve 422` | Tab Ready to ship mất cột bắt buộc | Xem `chiTiet` trong log; đổi tên cột về như cũ hoặc báo để thêm tên mới vào `san-sang.mapper.ts` |
+| Màn READY TO SHIP ghi "Chưa đồng bộ tab Ready to ship" | Script trên Google còn bản cũ | Dán lại `DongBo.gs` (mục "Cập nhật script") |
+| Món hiện "Thiếu mã" | Ô Mã trên sheet trống | Điền cột Mã; khoảng một phút sau món chọn được |
 
 **Ngưng đồng bộ**: chạy hàm `ngungLichChay`.
 
@@ -265,3 +295,8 @@ lớn và kéo theo những thư mục có ảnh nặng hơn (10/09/2026).
 là mỗi tấm nặng thêm khoảng một phần tư mà không thêm một điểm nét nào. Tấm nào
 ở 1400px vẫn quá nặng thì thử lại ở 900px — **không bỏ hẳn**: bỏ hẳn thì lần sau
 `/thieu-anh` vẫn trả nó về, và nó chiếm một chỗ trong mọi lượt chạy, mãi mãi.
+
+**Tab Ready to ship nhận bảng 0 món, tab chính thì không.** Tab chính rỗng gần như chắc
+chắn là lỗi đọc. Tab hàng có sẵn rỗng là chuyện bình thường: bán hết hàng. Việc đọc nhầm
+tab đã bị chặn bằng dòng tiêu đề bắt buộc, nên bảng 0 món chỉ có thể là tab thật đã hết
+món.

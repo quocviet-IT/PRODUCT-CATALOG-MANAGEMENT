@@ -214,3 +214,11 @@ Bốn quy tắc bất di bất dịch:
 4. Vercel → Environment Variables: `NEXT_PUBLIC_DIA_CHI_LINK_KHACH=https://catalogue.hungphatusa.com`, rồi **Redeploy**. Biến `NEXT_PUBLIC_` được gắn cứng vào mã trình duyệt lúc build, nên chỉ đổi biến thì chưa có tác dụng.
 
 Sale vẫn đăng nhập ở `hpcatalogue.app`, không cần thêm địa chỉ quay về cho Supabase Auth; chỉ link chép ra là đổi tên miền. Link cũ trên `hpcatalogue.app` vẫn mở được. Nút **Chép tin nhắn** chép sẵn tin SMS có tên thương hiệu, link và câu `Reply STOP` (xem `src/modules/catalogue-share/duong-dan.model.ts`). Phần việc ở RingCentral thì quản trị viên phải tự làm: trong đăng ký 10DLC (TCR), bật mục *Embedded links*, thêm tin mẫu có link `hungphatusa.com`, và đảm bảo mục đích sử dụng có bao gồm tin bán hàng.
+
+**Tab Ready to ship (02/12/2026).** Màn `/admin/catalogue-sheet?xem=san-sang` đọc
+`dong-bo/bang-san-sang.json` do Apps Script đẩy lên (xem `docs/dong-bo-apps-script.md`,
+mục "Tab Ready to ship"). Khoá chọn của món là `rts:<Mã>`; thẻ gửi khách chỉ mang chất
+liệu, size và trọng lượng từng món (`MonSanSang`), không bao giờ mang SKU, chuỗi chi
+tiết, ổ chủ hay link Drive. Chạy thử trên máy với một tệp bảng thô: khai
+`CATALOGUE_TEP_SAN_SANG=<đường dẫn tệp>`, biến này thắng bản đồng bộ. Trên Vercel
+không khai biến này.
