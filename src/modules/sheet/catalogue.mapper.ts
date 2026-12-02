@@ -169,7 +169,7 @@ export function tinhTlVangSuyRa(chiTiet: string | null): number | null {
   return Number(gr[1]) - HE_SO_CARAT_SANG_GRAM * tongCts;
 }
 
-function chu(o: OTho | undefined): string | null {
+export function chu(o: OTho | undefined): string | null {
   const v = o?.formattedValue?.trim();
   return v ? v : null;
 }
@@ -181,7 +181,7 @@ function chu(o: OTho | undefined): string | null {
  * thuong (hyperlink), nhung dong moi la chip Drive (chipRuns). Doc mot kieu
  * thoi thi mot nua so dong mat thu vien anh ma khong co dau hieu gi.
  */
-function lienKet(o: OTho | undefined): string | null {
+export function lienKet(o: OTho | undefined): string | null {
   if (o?.hyperlink) return o.hyperlink;
   for (const run of o?.chipRuns ?? []) {
     const uri = run.chip?.richLinkProperties?.uri;
