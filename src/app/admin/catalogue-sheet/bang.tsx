@@ -9,21 +9,8 @@ import { AnhTai } from "@/ui/anh-tai";
 import { DauCot } from "./dau-cot";
 import { dongLapMa, type CotAnDuoc, type KhoaSap, type SapXep } from "@/modules/sheet/catalogue.view";
 import { anhThuNho } from "@/modules/sheet/anh-dai-dien";
+import { O_DU_LIEU, O_GON, O_SO, O_TIEU_DE, dinhDangGam } from "./o-bang";
 
-
-/** Chuan tieng Viet dung dau phay thap phan, du bang tinh ghi dau cham. */
-function dinhDangGam(v: number | null): string | null {
-  return v === null ? null : v.toFixed(2).replace(".", ",");
-}
-
-// Dem ngang 12px thay vi 16px va doc 10px thay vi 12px: 16 cot nhan voi 8px
-// tiet kiem la gan mot cot. Cham vao con so nay thi nho do lai be ngang bang.
-const O_TIEU_DE =
-  "whitespace-nowrap border-b border-hp-rule px-2.5 py-2.5 text-left " +
-  "text-[11px] uppercase tracking-[0.14em] text-hp-muted";
-const O_DU_LIEU = "border-b border-hp-rule px-2.5 py-2.5 align-top text-hp-body";
-const O_GON = `${O_DU_LIEU} whitespace-nowrap`;
-const O_SO = `${O_GON} tabular-nums`;
 
 /** O rong hien dau gach thay vi de trong, de phan biet voi loi trinh bay. */
 async function Trong() {

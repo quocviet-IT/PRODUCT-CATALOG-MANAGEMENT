@@ -110,14 +110,21 @@ export function DauCungMau({ ma }: { ma: string }) {
   );
 }
 
-export function OTich({ ma }: { ma: string }) {
+export function OTich({
+  ma,
+  nhan,
+}: {
+  ma: string;
+  /** Ten doc cho nguoi dung. Mac dinh la chinh khoa; mon Ready to ship truyen cot Ma (khong co "rts:"). */
+  nhan?: string;
+}) {
   const t = useChu();
   return (
     <input
       type="checkbox"
       data-chon={ma}
       defaultChecked={false}
-      aria-label={t.chia_se.chon_o_nhan.replace("{ma}", ma)}
+      aria-label={t.chia_se.chon_o_nhan.replace("{ma}", nhan ?? ma)}
       className="h-4 w-4 cursor-pointer accent-hp-ink"
     />
   );

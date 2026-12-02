@@ -1,0 +1,54 @@
+import { describe, expect, it, vi } from "vitest";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { boChu } from "@/messages";
+import { anhXaBangSanSang } from "@/modules/sheet/san-sang.mapper";
+import { TM_THO_A, bangSanSang } from "../modules/sheet/fixtures/bang-san-sang";
+
+vi.mock("@/messages/dung-chu", async () => {
+  const { boChu: bo } = await import("@/messages");
+  return { useChu: () => bo("vi") };
+});
+
+const { BangSanSang } = await import("@/app/admin/catalogue-sheet/bang-san-sang");
+
+const t = boChu("vi");
+const conHang = anhXaBangSanSang(bangSanSang).filter((d) => !d.daBan);
+const ve = (ds = conHang) => renderToStaticMarkup(createElement(BangSanSang, { ds, t }));
+const dem = (html: string, chuoi: string) => html.split(chuoi).length - 1;
+
+describe("BangSanSang", () => {
+  it("moi ma DUNG MOT o tich, mang khoa rts:", () => {
+    const html = ve();
+    expect(dem(html, 'data-chon="rts:D90001"')).toBe(1);
+    expect(dem(html, 'data-chon="rts:C90003"')).toBe(1);
+    expect(dem(html, "data-chon=")).toBe(2);
+  });
+
+  it("dong sau cua cung ma ghi Cung ma", () => {
+    expect(dem(ve(), `>${t.san_sang.cung_ma}<`)).toBe(2);
+  });
+
+  it("mon khong ma: khong o tich, ghi Thieu ma kem cach sua", () => {
+    const html = ve(conHang.filter((d) => d.ma === null));
+    expect(html).not.toContain("data-chon=");
+    expect(html).toContain(t.san_sang.thieu_ma);
+  });
+
+  it("o tich doc ten bang MA, khong phai khoa noi bo rts:", () => {
+    expect(ve()).toContain(`aria-label="${t.chia_se.chon_o_nhan.replace("{ma}", "D90001")}"`);
+  });
+
+  it("trong luong dau phay; chua co anh thi noi ro", () => {
+    const html = ve();
+    expect(html).toContain("3,67");
+    expect(html).toContain(t.catalogue_sheet.chua_co_anh);
+  });
+
+  it("link Drive mo thu muc anh tho va anh da xu ly cho sale", () => {
+    const html = ve();
+    expect(html).toContain(`href="https://drive.google.com/drive/folders/${TM_THO_A}"`);
+    expect(html).toContain(t.san_sang.anh_tho);
+    expect(html).toContain(t.san_sang.anh_da_xu_ly);
+  });
+});

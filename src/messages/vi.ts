@@ -343,6 +343,18 @@ export const vi = {
     mon_so: "Món {n}",
     // Man tao catalogue: the Ready to ship co may mon.
     so_mon: "{n} món",
+    // Tu day tro xuong: chu NOI BO, tren man READY TO SHIP.
+    thieu_ma: "Thiếu mã — điền cột Mã để gửi khách",
+    cung_ma: "Cùng mã",
+    // {ma} = cot Ma cua mon.
+    cung_ma_giai_thich: "Cùng mã {ma} — tích chọn ở dòng đầu của mã.",
+    cot_ma: "Mã",
+    cot_loai: "Loại",
+    cot_trong_luong: "Trọng lượng (g)",
+    cot_chi_tiet: "Chi tiết sản phẩm",
+    cot_drive: "Drive",
+    anh_tho: "Ảnh thô",
+    anh_da_xu_ly: "Ảnh đã xử lý",
   },
   // Trang Huong dan: noi dung dai, nam o huong-dan.vi.ts.
   huong_dan: HUONG_DAN_VI,
