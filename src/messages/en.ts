@@ -325,6 +325,13 @@ export const en: BoChu = {
     anh_chua_co_ma_mau: "Product image without a model code",
     size_nhan: "Size",
   },
+  san_sang: {
+    tinh_trang: "Availability",
+    co_san: "Ready to ship",
+    trong_luong: "Weight",
+    mon_so: "Piece {n}",
+    so_mon: "{n} pieces",
+  },
   huong_dan: HUONG_DAN_EN,
   danh_sach_catalogue: {
     tieu_de: "Catalogues created",

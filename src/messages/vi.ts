@@ -332,6 +332,18 @@ export const vi = {
     anh_chua_co_ma_mau: "Ảnh sản phẩm chưa có mã mẫu",
     size_nhan: "Size",
   },
+  // Muc READY TO SHIP (02/12/2026): tab "Catalogue - OL Ready to ship". Thiet ke:
+  // docs/superpowers/specs/2026-12-02-ready-to-ship-design.md
+  san_sang: {
+    // Bon chu dau la chu KHACH doc, tren the catalogue gui khach.
+    tinh_trang: "Tình trạng",
+    co_san: "Có sẵn",
+    trong_luong: "Trọng lượng",
+    // {n} = so thu tu mon trong the, tu 1.
+    mon_so: "Món {n}",
+    // Man tao catalogue: the Ready to ship co may mon.
+    so_mon: "{n} món",
+  },
   // Trang Huong dan: noi dung dai, nam o huong-dan.vi.ts.
   huong_dan: HUONG_DAN_VI,
   danh_sach_catalogue: {

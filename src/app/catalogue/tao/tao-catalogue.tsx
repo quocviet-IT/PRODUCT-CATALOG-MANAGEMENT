@@ -46,7 +46,14 @@ const O_THONG_SO =
 
 function ThongSo({ m }: { m: MucDeChon }) {
   const t = useChu();
-  const phan = [m.loaiSp, m.chatLieu, m.mau, m.size && `${t.catalogue_sheet.size_nhan} ${m.size}`]
+  // The Ready to ship ghi ro "Co san" va so mon: sale phai nhan ra ngay day la hang co
+  // san, va the nhieu mon thi khong co mot size chung de hien.
+  const sanSang = m.sanSang
+    ? m.sanSang.length > 1
+      ? `${t.san_sang.co_san} · ${t.san_sang.so_mon.replace("{n}", String(m.sanSang.length))}`
+      : t.san_sang.co_san
+    : null;
+  const phan = [m.loaiSp, m.chatLieu, m.mau, m.size && `${t.catalogue_sheet.size_nhan} ${m.size}`, sanSang]
     .filter((x): x is string => Boolean(x));
   return (
     <p className="mt-1 text-xs text-hp-muted">

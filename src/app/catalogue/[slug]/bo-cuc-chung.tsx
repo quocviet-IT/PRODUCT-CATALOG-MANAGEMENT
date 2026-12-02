@@ -34,20 +34,62 @@ export function thongSo(m: MucCatalogue, g: GiaoDienCatalogue, t: BoChu): DongTh
     ...tatCa
       .filter((x): x is [boolean, string, string] => x[0] && x[2] !== null)
       .map(([, nhan, v]): DongThongSo => [nhan, v]),
+    ...thongSoSanSang(m, g, t),
     ...(m.thongSoThem ?? []).map((x): DongThongSo => [x.nhan, x.giaTri, true]),
   ];
 }
 
 /**
- * Mot dong thong so. Co `sale` khi day la dong sale tu go, va dau hieu do chi dung cho
- * MOT viec: bo cuc nao chi in GIA TRI (Danh sach, Luoi anh, ThongSoDong) thi dong sale
- * phai keo nhan theo, khong thi khach doc ra "Mien phi" tro troi giua mot hang thong so.
+ * Dong thong so cua the Ready to ship (02/12/2026). Mau khong co `sanSang` -> rong, nen
+ * catalogue cu va mau tab Catalogue-OL khong doi mot dong nao.
+ *
+ *  - "Tinh trang: Co san" LUON hien: day la dieu khach can biet nhat ve the nay.
+ *  - Mot mon: size da o dong Size phia tren (m.size); them dong Trong luong.
+ *  - Nhieu mon: moi mon mot dong "Mon n". Gia tri phai TU DOC HIEU ("Size 4.75 ·
+ *    3,67 g") vi mot so bo cuc chi in gia tri, va dong mon bat `kemNhan` de cac bo cuc
+ *    do in ca "Mon 1:" — mat nhan thi khach khong biet mon nay het o dau.
+ *
+ * Trong luong theo cong tac g.hien.tlVang, size theo g.hien.size — cung cong tac voi
+ * cot cua tab chinh: sale tat mot cho la tat ca hai.
  */
-export type DongThongSo = [nhan: string, giaTri: string, sale?: boolean];
+function thongSoSanSang(m: MucCatalogue, g: GiaoDienCatalogue, t: BoChu): DongThongSo[] {
+  const mon = m.sanSang;
+  if (!mon || mon.length === 0) return [];
+  const ra: DongThongSo[] = [[t.san_sang.tinh_trang, t.san_sang.co_san]];
+
+  if (mon.length === 1) {
+    const tl = gam(mon[0].trongLuong);
+    if (g.hien.tlVang && tl !== null) ra.push([t.san_sang.trong_luong, tl]);
+    return ra;
+  }
+
+  // Chat lieu tung mon chi hien khi cac mon KHAC nhau — giong nhau thi dong Chat lieu
+  // phia tren da noi roi.
+  const khacChatLieu = new Set(mon.map((x) => x.chatLieu)).size > 1;
+  mon.forEach((x, i) => {
+    const phan = [
+      khacChatLieu ? x.chatLieu : null,
+      g.hien.size && x.size !== null ? `${t.catalogue_sheet.size_nhan} ${x.size}` : null,
+      g.hien.tlVang ? gam(x.trongLuong) : null,
+    ].filter((p): p is string => p !== null);
+    if (phan.length > 0) {
+      ra.push([t.san_sang.mon_so.replace("{n}", String(i + 1)), phan.join(" · "), true]);
+    }
+  });
+  return ra;
+}
+
+/**
+ * Mot dong thong so. `kemNhan` bat thi bo cuc chi in GIA TRI (Danh sach, Luoi anh,
+ * ThongSoDong) van phai in ca nhan. Hai loai dong can no: dong sale tu go (khong thi
+ * khach doc ra "Mien phi" tro troi giua mot hang thong so) va dong tung mon cua the
+ * Ready to ship (khong thi khach khong biet mon nay het o dau).
+ */
+export type DongThongSo = [nhan: string, giaTri: string, kemNhan?: boolean];
 
 /** Chu cho mot dong khi bo cuc khong ve nhan rieng — quy tac nam DUNG mot cho. */
-export function chuThongSo([nhan, v, sale]: DongThongSo): string {
-  return sale ? `${nhan}: ${v}` : v;
+export function chuThongSo([nhan, v, kemNhan]: DongThongSo): string {
+  return kemNhan ? `${nhan}: ${v}` : v;
 }
 
 export function Anh({
