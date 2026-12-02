@@ -19,6 +19,8 @@
  *       KHOA       <chuoi bi mat, giong het bien DONG_BO_SECRET tren Vercel>
  *       SHEET_ID   <ID bang tinh, doan giua /d/ va /edit tren thanh dia chi>
  *       TAB        Catalogue-OL
+ *     Tuy chon: TAB_SAN_SANG — CHI khai khi tab "Catalogue - OL Ready to ship" doi
+ *     ten (02/12/2026). Khong khai thi script tu dung ten mac dinh.
  *  3. Cot trai, muc Services -> dau + -> them "Google Sheets API", roi them
  *     tiep "Drive API".
  *
@@ -46,6 +48,10 @@
  * BA LICH CHAY: dongBoBang moi phut (bang tinh), dongBoThuMuc moi 10 phut (liet
  * ke thu muc anh, chay dan cho toi khi het), dongBoAnh moi 5 phut (nap anh vao
  * bo dem). Lan dau day du mat khoang mot tieng.
+ *
+ * READY TO SHIP (tu 02/12/2026): dongBoBang doc them tab "Catalogue - OL Ready to
+ * ship" va day len /api/dong-bo/san-sang, ngay sau tab chinh. Loi o phan nay chi ghi
+ * nhat ky — tab Catalogue-OL van dong bo nhu thuong. Xem dongBoSanSang_.
  *
  * NOI BUOC (tu 11/09/2026): khi dongBoBang thay bang tinh THAT SU doi, no liet ke
  * luon thu muc cot Q MOI va day anh ngay trong luot do — dong moi hien du anh sau
@@ -99,6 +105,12 @@ var HAN_GIU_CHO_MS = 6 * 60 * 1000;
 
 /** Script Property danh dau "bang vua doi, can noi buoc". Gia tri la moc ms. */
 var KHOA_CAN_NOI = 'CAN_NOI';
+
+/**
+ * Ten tab hang co san (Ready to ship), them 02/12/2026. Viet san o day de KHONG phai
+ * them Script Property; tab doi ten thi khai TAB_SAN_SANG de de.
+ */
+var TAB_SAN_SANG_MAC_DINH = 'Catalogue - OL Ready to ship';
 
 /**
  * Bao nhieu anh mot goi tin. Vercel chan than yeu cau o 4,5 MB va base64 lam
@@ -187,6 +199,7 @@ function cauHinh_() {
     khoa: String(p.getProperty('KHOA') || ''),
     sheetId: String(p.getProperty('SHEET_ID') || ''),
     tab: String(p.getProperty('TAB') || ''),
+    tabSanSang: String(p.getProperty('TAB_SAN_SANG') || TAB_SAN_SANG_MAC_DINH),
   };
   var thieu = [];
   if (!c.urlWeb) thieu.push('URL_WEB');
@@ -295,7 +308,11 @@ function boPhamViA1_(tab) {
   return "'" + String(tab).replace(/'/g, "''") + "'";
 }
 
-function docBangTho_(c) {
+/**
+ * Doc MOT tab. Tu 02/12/2026 script doc hai tab (Catalogue-OL va Ready to ship) nen
+ * ten tab la tham so; bo trong thi doc tab chinh (Script Property TAB).
+ */
+function docBangTho_(c, tab) {
   // Mo bang bang SpreadsheetApp truoc, vi hai le do:
   //  1. Bao loi ro rang ngay khi SHEET_ID sai hoac quyen bi thu hoi, thay vi
   //     mot ma 404 tho tu REST API.
@@ -307,7 +324,7 @@ function docBangTho_(c) {
 
   var url =
     'https://sheets.googleapis.com/v4/spreadsheets/' + encodeURIComponent(c.sheetId) +
-    '?ranges=' + encodeURIComponent(boPhamViA1_(c.tab)) +
+    '?ranges=' + encodeURIComponent(boPhamViA1_(tab || c.tab)) +
     '&includeGridData=true&fields=' + encodeURIComponent(FIELD_MASK);
 
   var res = UrlFetchApp.fetch(url, {
@@ -387,7 +404,7 @@ function lietKeAnh_(idThuMuc) {
  */
 function dongBoBang() {
   var c = cauHinh_();
-  var hang = docBangTho_(c);
+  var hang = docBangTho_(c, c.tab);
   var kq = goiWeb_(c, '/api/dong-bo/du-lieu', { hang: hang });
   Logger.log(
     kq.doiBang
@@ -395,6 +412,9 @@ function dongBoBang() {
       : 'Bang tinh khong doi (' + kq.soDong + ' dong).');
 
   if (kq.doiBang) danhDauCanNoi_();
+  // Tab Ready to ship: SAU tab chinh — no hong thi tab chinh da day xong — va TRUOC
+  // noi buoc, de thu muc anh cua mon moi duoc liet ke ngay trong luot nay.
+  dongBoSanSang_(c);
   // Loi o duong noi KHONG duoc lam hong luot bang tinh: bang da day xong roi, va
   // hai lich du phong van chay — loi that se hien ra o luot cua chung.
   try {
@@ -403,6 +423,32 @@ function dongBoBang() {
     Logger.log('NOI BUOC loi, de lich du phong lam: ' + e);
   }
   return kq;
+}
+
+/**
+ * Day tab "Catalogue - OL Ready to ship" (them 02/12/2026).
+ *
+ * MOI loi o day chi ghi nhat ky, khong nem ra: tab Catalogue-OL vua day xong va dang
+ * chay cho khach, mot tab phu doi ten hay doi cot khong duoc keo no chet theo. Web
+ * giu ban cu; dong "cap nhat luc ..." tren man READY TO SHIP dung im la dau hieu.
+ *
+ * Bang doi thi dat dau noi buoc nhu tab chinh: mon moi co anh sau 1-2 phut.
+ */
+function dongBoSanSang_(c) {
+  try {
+    var hang = docBangTho_(c, c.tabSanSang);
+    var kq = goiWeb_(c, '/api/dong-bo/san-sang', { hang: hang });
+    Logger.log(
+      kq.doiBang
+        ? 'READY TO SHIP DA DOI -> da day ' + kq.soDong + ' mon.'
+        : 'Ready to ship khong doi (' + kq.soDong + ' mon).');
+    if (kq.doiBang) danhDauCanNoi_();
+    return kq;
+  } catch (e) {
+    Logger.log('READY TO SHIP loi (tab "' + c.tabSanSang +
+      '"), tab Catalogue-OL van dong bo binh thuong: ' + e);
+    return null;
+  }
 }
 
 /**

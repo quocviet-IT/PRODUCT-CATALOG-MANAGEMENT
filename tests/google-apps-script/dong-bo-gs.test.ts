@@ -28,6 +28,12 @@ type TuyChon = {
   /** Thu muc ma tep anh ben trong da bi bo vao Thung rac. */
   anhThungRac?: string;
   khiDayAnh?: (thuocTinh: Map<string, string>) => void;
+  /** Web bao tab Ready to ship da doi. */
+  doiBangSanSang?: boolean;
+  /** Web tu choi tab Ready to ship (vd 422 doi ten cot). */
+  loiSanSang?: boolean;
+  /** Tab Ready to ship bi doi ten hay xoa: Sheets API tra 400 cho pham vi do. */
+  tabSanSangMat?: boolean;
 };
 
 function dungScript(tuy: TuyChon) {
@@ -38,6 +44,7 @@ function dungScript(tuy: TuyChon) {
     ["TAB", "Catalogue-OL"],
   ]);
   const goi: { duong: string; than: unknown }[] = [];
+  const tabDaDoc: string[] = [];
   const phanHoi = (ma: number, noiDung: unknown) => ({
     getResponseCode: () => ma,
     getContentText: () => JSON.stringify(noiDung),
@@ -87,6 +94,11 @@ function dungScript(tuy: TuyChon) {
     UrlFetchApp: {
       fetch: (url: string, opts?: { payload?: string }) => {
         if (url.startsWith("https://sheets.googleapis.com/")) {
+          const phamVi = decodeURIComponent(/[?&]ranges=([^&]+)/.exec(url)![1]);
+          tabDaDoc.push(phamVi);
+          if (tuy.tabSanSangMat && phamVi.includes("Ready to ship")) {
+            return phanHoi(400, { error: { message: "Unable to parse range" } });
+          }
           return phanHoi(200, { sheets: [{ data: [{ rowData: [] }] }] });
         }
         if (url.startsWith("https://www.googleapis.com/drive/")) {
@@ -120,6 +132,10 @@ function dungScript(tuy: TuyChon) {
           case "/api/dong-bo/anh":
             tuy.khiDayAnh?.(thuocTinh);
             return phanHoi(200, { xong: 1, hong: [] });
+          case "/api/dong-bo/san-sang":
+            return tuy.loiSanSang
+              ? phanHoi(422, { loi: "bang_khong_doc_duoc" })
+              : phanHoi(200, { soDong: 3, doiBang: tuy.doiBangSanSang ?? false });
           default:
             throw new Error(`duong la: ${duong}`);
         }
@@ -138,6 +154,8 @@ function dungScript(tuy: TuyChon) {
     duong: () => goi.map((g) => g.duong),
     than: (duong: string) => goi.find((g) => g.duong === duong)?.than as Record<string, unknown> | undefined,
     thuocTinh,
+    /** Pham vi A1 cua tung lan doc Sheets API, theo thu tu. */
+    tabDaDoc: () => [...tabDaDoc],
   };
 }
 
@@ -148,7 +166,7 @@ describe("DongBo.gs — noi buoc", () => {
   it("bang KHONG doi: khong them mot loi goi nao ngoai buoc bang tinh", () => {
     const s = dungScript({ doiBang: false });
     s.chay("dongBoBang");
-    expect(s.duong()).toEqual(["/api/dong-bo/du-lieu"]);
+    expect(s.duong()).toEqual(["/api/dong-bo/du-lieu", "/api/dong-bo/san-sang"]);
   });
 
   it("bang doi: liet ke CHI thu muc moi roi day anh ngay trong luot, xong thi go dau va tra cho", () => {
@@ -156,6 +174,7 @@ describe("DongBo.gs — noi buoc", () => {
     s.chay("dongBoBang");
     expect(s.duong()).toEqual([
       "/api/dong-bo/du-lieu",
+      "/api/dong-bo/san-sang",
       "/api/dong-bo/thieu-thu-muc",
       "/api/dong-bo/anh-thu-muc",
       "/api/dong-bo/thieu-anh",
@@ -174,6 +193,7 @@ describe("DongBo.gs — noi buoc", () => {
     s.chay("dongBoBang");
     expect(s.duong()).toEqual([
       "/api/dong-bo/du-lieu",
+      "/api/dong-bo/san-sang",
       "/api/dong-bo/thieu-thu-muc",
       "/api/dong-bo/anh-thu-muc",
     ]);
@@ -311,5 +331,48 @@ describe("DongBo.gs — Thung rac", () => {
 
     expect(than(s).daXoa ?? []).toEqual([]);
     expect(Object.keys(than(s).anhThuMuc).sort()).toEqual(["thu-muc-moi", "thu-muc-qua-han"]);
+  });
+});
+
+describe("DongBo.gs — tab Ready to ship", () => {
+  it("dongBoBang day them tab Ready to ship SAU tab chinh, dung ten tab mac dinh", () => {
+    const s = dungScript({ doiBang: false });
+    s.chay("dongBoBang");
+    expect(s.tabDaDoc()).toEqual(["'Catalogue-OL'", "'Catalogue - OL Ready to ship'"]);
+    expect(s.duong()).toEqual(["/api/dong-bo/du-lieu", "/api/dong-bo/san-sang"]);
+    expect(Array.isArray(s.than("/api/dong-bo/san-sang")!.hang)).toBe(true);
+  });
+
+  it("Script Property TAB_SAN_SANG de ten tab khi tab doi ten", () => {
+    const s = dungScript({ doiBang: false });
+    s.thuocTinh.set("TAB_SAN_SANG", "Hang co san");
+    s.chay("dongBoBang");
+    expect(s.tabDaDoc()[1]).toBe("'Hang co san'");
+  });
+
+  it("Ready to ship doi thi noi buoc ngay ca khi tab chinh khong doi", () => {
+    const s = dungScript({ doiBang: false, doiBangSanSang: true });
+    s.chay("dongBoBang");
+    expect(s.duong()).toEqual([
+      "/api/dong-bo/du-lieu",
+      "/api/dong-bo/san-sang",
+      "/api/dong-bo/thieu-thu-muc",
+      "/api/dong-bo/anh-thu-muc",
+      "/api/dong-bo/thieu-anh",
+      "/api/dong-bo/anh",
+    ]);
+    expect(s.thuocTinh.has("CAN_NOI")).toBe(false);
+  });
+
+  it("web tu choi tab Ready to ship: tab chinh van tra ket qua, noi buoc van chay", () => {
+    const s = dungScript({ doiBang: true, loiSanSang: true });
+    expect(s.chay("dongBoBang")).toEqual({ doiBang: true, soDong: 12 });
+    expect(s.duong()).toContain("/api/dong-bo/anh");
+  });
+
+  it("tab Ready to ship bi doi ten hay xoa: khong goi web cho tab do, tab chinh van chay", () => {
+    const s = dungScript({ doiBang: false, tabSanSangMat: true });
+    expect(s.chay("dongBoBang")).toEqual({ doiBang: false, soDong: 12 });
+    expect(s.duong()).toEqual(["/api/dong-bo/du-lieu"]);
   });
 });
