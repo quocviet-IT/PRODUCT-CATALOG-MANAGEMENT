@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bangMau } from "../modules/sheet/fixtures/bang-mau";
+import { bangSanSang } from "../modules/sheet/fixtures/bang-san-sang";
 
 /**
  * Ba cong nhan du lieu tu Google Apps Script. Diem chung phai giu:
@@ -24,6 +25,7 @@ const thieuThuMuc = await import("@/app/api/dong-bo/thieu-thu-muc/route");
 const anhThuMuc = await import("@/app/api/dong-bo/anh-thu-muc/route");
 const thieuAnh = await import("@/app/api/dong-bo/thieu-anh/route");
 const anh = await import("@/app/api/dong-bo/anh/route");
+const sanSang = await import("@/app/api/dong-bo/san-sang/route");
 
 const goi = (duong: string, than: unknown, khoa: string | null = KHOA) =>
   new Request(`http://x/api/dong-bo/${duong}`, {
@@ -49,6 +51,7 @@ describe("cong dong bo — khoa bi mat", () => {
     ["anh-thu-muc", anhThuMuc.POST],
     ["thieu-anh", thieuAnh.POST],
     ["anh", anh.POST],
+    ["san-sang", sanSang.POST],
   ];
 
   it("tra 503 khi chua khai DONG_BO_SECRET — TAT han, khong phai mo cua", async () => {
@@ -180,6 +183,58 @@ describe("POST /api/dong-bo/du-lieu", () => {
     expect((await duLieu.POST(goi("du-lieu", {}))).status).toBe(400);
     // Mot "hang" ma phan tu khong phai mang o — khong phai bang hai chieu.
     expect((await duLieu.POST(goi("du-lieu", { hang: [{ a: 1 }] }))).status).toBe(400);
+    expect(ghiTep).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/dong-bo/san-sang", () => {
+  it("ghi bang va moc thoi gian cua tab Ready to ship, KHONG cham tep tab Catalogue-OL", async () => {
+    const res = await sanSang.POST(goi("san-sang", { hang: bangSanSang }));
+    expect(res.status).toBe(200);
+    // 6 dong co du lieu, tinh ca mon da ban: day la so dong cua tab.
+    expect(await res.json()).toEqual({ soDong: 6, doiBang: true });
+    expect(ghiTep.mock.calls.map((c) => c[0])).toEqual([
+      "dong-bo/bang-san-sang.json",
+      "dong-bo/trang-thai-san-sang.json",
+    ]);
+  });
+
+  it("nhan tab chi con dong tieu de — ban het hang la chuyen binh thuong", async () => {
+    const res = await sanSang.POST(goi("san-sang", { hang: bangSanSang.slice(0, 3) }));
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { soDong: number }).soDong).toBe(0);
+    expect(ghiTep.mock.calls.map((c) => c[0])).toContain("dong-bo/bang-san-sang.json");
+  });
+
+  it("bang khong doi thi khong ghi lai, nhung moc thoi gian van cap nhat", async () => {
+    await sanSang.POST(goi("san-sang", { hang: bangSanSang }));
+    const trangThai = ghiTep.mock.calls.find((c) => c[0] === "dong-bo/trang-thai-san-sang.json")![1];
+    ghiTep.mockClear();
+
+    taiVe.mockResolvedValue(trangThai);
+    const res = await sanSang.POST(goi("san-sang", { hang: bangSanSang }));
+    expect(((await res.json()) as { doiBang: boolean }).doiBang).toBe(false);
+    expect(ghiTep.mock.calls.map((c) => c[0])).toEqual(["dong-bo/trang-thai-san-sang.json"]);
+  });
+
+  it("tu choi bang khong co dong tieu de (doc nham tab) va giu ban cu", async () => {
+    const gianDiep = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      for (const hang of [[], [[{ formattedValue: "tab khac" }]]]) {
+        const res = await sanSang.POST(goi("san-sang", { hang }));
+        expect(res.status).toBe(422);
+        expect(((await res.json()) as { loi: string }).loi).toBe("bang_khong_doc_duoc");
+      }
+      expect(ghiTep).not.toHaveBeenCalled();
+    } finally {
+      gianDiep.mockRestore();
+    }
+  });
+
+  it("tu choi than sai hinh dang", async () => {
+    expect((await sanSang.POST(goi("san-sang", {}))).status).toBe(400);
+    expect((await sanSang.POST(goi("san-sang", { hang: "khong phai mang" }))).status).toBe(400);
+    expect((await sanSang.POST(goi("san-sang", { hang: [{ a: 1 }] }))).status).toBe(400);
     expect(ghiTep).not.toHaveBeenCalled();
   });
 });

@@ -2,14 +2,18 @@ import "server-only";
 import { timingSafeEqual } from "node:crypto";
 import { getEnv } from "@/lib/env";
 import { ghiTep, taiVe } from "@/modules/media/storage";
+import type { OTho } from "./catalogue.mapper";
 import {
   KHOA_ANH_THU_MUC,
   KHOA_BANG,
+  KHOA_BANG_SAN_SANG,
   KHOA_LUC_THU_MUC,
   KHOA_THU_MUC_DA_XOA,
   KHOA_THU_MUC_HONG,
   KHOA_TRANG_THAI,
+  KHOA_TRANG_THAI_SAN_SANG,
 } from "./dong-bo.khoa";
+import { anhXaBangSanSang, type DongSanSang } from "./san-sang.mapper";
 import { mocSauKhiGop, tronBanDo } from "./thu-muc-can-liet-ke";
 
 /**
@@ -27,10 +31,12 @@ import { mocSauKhiGop, tronBanDo } from "./thu-muc-can-liet-ke";
 export {
   KHOA_ANH_THU_MUC,
   KHOA_BANG,
+  KHOA_BANG_SAN_SANG,
   KHOA_LUC_THU_MUC,
   KHOA_THU_MUC_DA_XOA,
   KHOA_THU_MUC_HONG,
   KHOA_TRANG_THAI,
+  KHOA_TRANG_THAI_SAN_SANG,
 } from "./dong-bo.khoa";
 
 export class LoiChuaBatDongBo extends Error {
@@ -292,4 +298,50 @@ export async function docThuMucDaXoa(): Promise<Record<string, string>> {
 
 export async function ghiThuMucDaXoa(ds: Record<string, string>): Promise<void> {
   await ghiTep(KHOA_THU_MUC_DA_XOA, Buffer.from(JSON.stringify(ds), "utf8"), "application/json");
+}
+
+// ---------------------------------------------------------------------------
+// Tab "Catalogue - OL Ready to ship" (02/12/2026)
+// ---------------------------------------------------------------------------
+
+export type TrangThaiSanSang = {
+  luc: string;
+  /** So dong mon tren tab, tinh ca mon da ban. */
+  soDong: number;
+  /** Van tay sha256 cua bang tho — de chi ghi khi bang doi. */
+  bam: string;
+};
+
+export async function ghiBangSanSang(hang: unknown[][]): Promise<void> {
+  await ghiTep(KHOA_BANG_SAN_SANG, Buffer.from(JSON.stringify(hang), "utf8"), "application/json");
+}
+
+export async function ghiTrangThaiSanSang(t: TrangThaiSanSang): Promise<void> {
+  await ghiTep(KHOA_TRANG_THAI_SAN_SANG, Buffer.from(JSON.stringify(t), "utf8"), "application/json");
+}
+
+/** Moc lan day gan nhat. null khi chua co lan nao. Khong bao gio nem loi. */
+export async function docTrangThaiSanSang(): Promise<TrangThaiSanSang | null> {
+  try {
+    const t = JSON.parse((await taiVe(KHOA_TRANG_THAI_SAN_SANG)).toString("utf8")) as TrangThaiSanSang;
+    return typeof t?.luc === "string" ? t : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Cac mon Ready to ship CHUA BAN trong ban chup gan nhat — cho hai hang doi thu muc va
+ * anh. [] khi chua co tep (chua dan script moi — trang thai BINH THUONG, nen khong ghi
+ * loi) hay tep khong phai bang. Khong bao gio nem loi: hang doi cua tab Catalogue-OL
+ * khong duoc dung lai vi tab phu.
+ */
+export async function docMonSanSangConHang(): Promise<DongSanSang[]> {
+  try {
+    const hang = JSON.parse((await taiVe(KHOA_BANG_SAN_SANG)).toString("utf8")) as unknown;
+    if (!Array.isArray(hang)) return [];
+    return anhXaBangSanSang(hang as OTho[][]).filter((d) => !d.daBan);
+  } catch {
+    return [];
+  }
 }

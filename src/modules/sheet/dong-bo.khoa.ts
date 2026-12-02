@@ -41,3 +41,14 @@ export const KHOA_THU_MUC_HONG = "dong-bo/thu-muc-hong.json";
  * dan toi hai hanh dong khac nhau cua sale.
  */
 export const KHOA_THU_MUC_DA_XOA = "dong-bo/thu-muc-da-xoa.json";
+
+/**
+ * Bang tho cua tab "Catalogue - OL Ready to ship" (02/12/2026), dung hinh dang ma
+ * anhXaBangSanSang() doi. Tep RIENG, khong gop vao bang.json: hai tab co hai bo cot
+ * va hai nhip doi khac nhau, va tab phu hong thi tab chinh khong duoc hong theo.
+ */
+export const KHOA_BANG_SAN_SANG = "dong-bo/bang-san-sang.json";
+/** Moc lan day tab Ready to ship gan nhat, kem van tay de chi ghi khi bang doi. */
+export const KHOA_TRANG_THAI_SAN_SANG = "dong-bo/trang-thai-san-sang.json";
+/** Nguon cua layDanhSachSanSang() khi du lieu chinh den tu duong dong bo. */
+export const NGUON_BANG_SAN_SANG_DONG_BO = `storage:${KHOA_BANG_SAN_SANG}`;
