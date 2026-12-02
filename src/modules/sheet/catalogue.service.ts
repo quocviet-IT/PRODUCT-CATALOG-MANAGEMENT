@@ -5,7 +5,13 @@ import { ganCoThuMucDaXoa } from "./thu-muc-da-xoa";
 import { anhXaBang, type DongCatalogue, type OTho } from "./catalogue.mapper";
 import { docBangTho } from "./sheet.client";
 import { lietKeAnhTrongThuMuc, type AnhTrongThuMuc } from "./drive.client";
-import { KHOA_THU_MUC_DA_XOA, NGUON_BANG_DONG_BO } from "./dong-bo.khoa";
+import {
+  KHOA_THU_MUC_DA_XOA,
+  KHOA_TRANG_THAI_SAN_SANG,
+  NGUON_BANG_DONG_BO,
+  NGUON_BANG_SAN_SANG_DONG_BO,
+} from "./dong-bo.khoa";
+import { anhXaBangSanSang, ganAnhSanSang, type DongSanSang } from "./san-sang.mapper";
 
 /**
  * mau       — tep JSON tren dia, dung khi xem thu
@@ -46,9 +52,10 @@ export const HAN_BO_DEM_MS = 20_000;
 
 let boDem: { luc: number; ds: DongCatalogue[] } | null = null;
 
-/** Chi dung trong test. */
+/** Chi dung trong test. Xoa ca bo dem tab Ready to ship. */
 export function xoaBoDem(): void {
   boDem = null;
+  boDemSanSang = null;
 }
 
 /**
@@ -138,6 +145,90 @@ export async function layDanhSachCatalogue(): Promise<DongCatalogue[]> {
   // Chi ghi bo dem SAU khi ca ba buoc thanh cong — khong dem ket qua loi.
   boDem = { luc: Date.now(), ds };
   return ds;
+}
+
+// ---------------------------------------------------------------------------
+// Tab "Catalogue - OL Ready to ship" (02/12/2026)
+// ---------------------------------------------------------------------------
+
+export type DanhSachSanSang = {
+  /** Mon CON HANG (da bo dong co Sold), theo thu tu dong tren sheet. */
+  ds: DongSanSang[];
+  /** Moc Apps Script day tab len gan nhat (ISO hop le) — chi co o nguon dong bo. */
+  luc: string | null;
+  /** false = chua co tep nao de doc: chua dan script moi, hay chua khai bien. */
+  coTep: boolean;
+};
+
+let boDemSanSang: { luc: number; kq: DanhSachSanSang } | null = null;
+
+/**
+ * Nguon cua tab Ready to ship. CATALOGUE_TEP_SAN_SANG THANG neu co khai — de xem thu
+ * tren may bang mot tep, ke ca khi bang chinh dang doc ban dong bo. Khong khai: nguon
+ * chinh la dong bo -> tep Apps Script day len; con lai -> chua co gi de doc.
+ */
+function nguonSanSang(): string | null {
+  const tep = getEnv().CATALOGUE_TEP_SAN_SANG;
+  if (tep) return tep;
+  return nguonDangDung() === "dong-bo" ? NGUON_BANG_SAN_SANG_DONG_BO : null;
+}
+
+/** Moc lan day gan nhat. Khong doc duoc hay khong phai ngay gio thi null. */
+async function docLucSanSang(): Promise<string | null> {
+  try {
+    const t = JSON.parse(
+      await docTepMau(`${TIEN_TO_STORAGE}${KHOA_TRANG_THAI_SAN_SANG}`),
+    ) as { luc?: unknown };
+    return typeof t.luc === "string" && Number.isFinite(Date.parse(t.luc)) ? t.luc : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function layDanhSachSanSang(): Promise<DanhSachSanSang> {
+  if (boDemSanSang !== null && Date.now() - boDemSanSang.luc < HAN_BO_DEM_MS) {
+    return boDemSanSang.kq;
+  }
+
+  const nguon = nguonSanSang();
+  let tho: string | null = null;
+  if (nguon !== null) {
+    try {
+      tho = await docTepMau(nguon);
+    } catch {
+      // "Chua co tep" la trang thai BINH THUONG truoc khi anh dan script moi — man
+      // hinh noi "Chua dong bo", khong ghi loi moi lan mo trang.
+      tho = null;
+    }
+  }
+
+  let kq: DanhSachSanSang;
+  if (tho === null) {
+    kq = { ds: [], luc: null, coTep: false };
+  } else {
+    // Tep CO ma doc hong thi nem: tuyen nhan da kiem bang chinh mapper nay truoc khi
+    // ghi, nen day la loi that, trang phai bao.
+    let ds = anhXaBangSanSang(JSON.parse(tho) as OTho[][]);
+    const env = getEnv();
+    if (env.CATALOGUE_TEP_ANH_MAU) {
+      try {
+        const banDo = JSON.parse(
+          await docTepMau(env.CATALOGUE_TEP_ANH_MAU),
+        ) as Record<string, AnhTrongThuMuc[]>;
+        ds = ganAnhSanSang(ds, banDo);
+      } catch (loi) {
+        console.error("[catalogue] khong doc duoc ban do anh cho tab Ready to ship:", loi);
+      }
+    }
+    kq = {
+      ds: ds.filter((d) => !d.daBan),
+      luc: nguon === NGUON_BANG_SAN_SANG_DONG_BO ? await docLucSanSang() : null,
+      coTep: true,
+    };
+  }
+
+  boDemSanSang = { luc: Date.now(), kq };
+  return kq;
 }
 
 // ---------------------------------------------------------------------------
