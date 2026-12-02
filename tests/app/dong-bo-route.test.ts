@@ -330,6 +330,7 @@ describe("POST /api/dong-bo/thieu-anh", () => {
     const { thieu } = (await (await thieuAnh.POST(goi("thieu-anh", {}))).json()) as { thieu: string[] };
     expect(thieu).toContain("rts-anh-1");
     expect(thieu).not.toContain("rts-da-ban");
+    expect(thieu).toContain("thuvien2");
     expect(thieu.indexOf("rts-anh-1")).toBeGreaterThan(thieu.indexOf("thuvien2"));
   });
 
@@ -609,6 +610,7 @@ describe("liet ke thu muc theo lo", () => {
     expect(r.thieu).toContain(TM_XU_LY_A);
     expect(r.thieu).toContain(TM_XU_LY_B);
     expect(r.thieu).not.toContain(TM_XU_LY_DA_BAN);
+    expect(r.thieu).toContain("1QqXuLy0000000000000000000000");
     expect(r.thieu.indexOf("1QqXuLy0000000000000000000000")).toBeLessThan(r.thieu.indexOf(TM_XU_LY_A));
   });
 
