@@ -292,6 +292,7 @@ export const vi = {
     xem_nhan: "Kiểu xem",
     xem_bang: "Bảng",
     xem_luoi: "Lưới ảnh",
+    xem_san_sang: "Ready to ship",
     o_trong: "—",
     cot_anh: "Ảnh",
     cot_sku: "SKU",
@@ -355,6 +356,24 @@ export const vi = {
     cot_drive: "Drive",
     anh_tho: "Ảnh thô",
     anh_da_xu_ly: "Ảnh đã xử lý",
+    // {luc} = moc Apps Script day tab len gan nhat, da dinh dang san.
+    nguon_dong_bo: "Tab Ready to ship · cập nhật lúc {luc}",
+    nguon_tep: "Tab Ready to ship · đọc từ tệp trên máy, không phải bản đồng bộ",
+    chua_dong_bo: "Chưa đồng bộ tab Ready to ship",
+    chua_dong_bo_giai_thich:
+      "Danh sách hiện khoảng một phút sau khi bản Apps Script mới (có phần Ready to ship) chạy lần đầu.",
+    trong: "Tab Ready to ship chưa có món nào còn hàng.",
+    loi_doc: "Không đọc được tab Ready to ship. Tải lại trang để thử lại.",
+    // {x} = so mon dang hien sau khi loc, {n} = tong so mon con hang.
+    dem: "{x} / {n} món",
+    dem_thieu_ma: "{n} món chưa gửi được vì thiếu mã",
+    tim_nhan: "Tìm SKU, mã, chi tiết",
+    loai_tat_ca: "Mọi loại",
+    chat_lieu_tat_ca: "Mọi chất liệu",
+    loc: "Lọc",
+    xoa_loc: "Xoá lọc",
+    khong_khop: "Không có món nào khớp bộ lọc.",
+    pham_vi: "Hiện {tu}–{den} trong {tong} món",
   },
   // Trang Huong dan: noi dung dai, nam o huong-dan.vi.ts.
   huong_dan: HUONG_DAN_VI,

@@ -1,6 +1,11 @@
 import Link from "next/link";
 import { ChevronDown, ChevronUp } from "lucide-react";
-import { layDanhSachCatalogue, nguonDangDung } from "@/modules/sheet/catalogue.service";
+import {
+  layDanhSachCatalogue,
+  layDanhSachSanSang,
+  nguonDangDung,
+  type DanhSachSanSang,
+} from "@/modules/sheet/catalogue.service";
 import { docTrangThai } from "@/modules/sheet/dong-bo";
 import { dinhDangLuc } from "@/lib/date";
 import {
@@ -34,6 +39,7 @@ import { BangDieuKhien } from "./bang-dieu-khien";
 import { AnhTai } from "@/ui/anh-tai";
 import { anhThuNho } from "@/modules/sheet/anh-dai-dien";
 import { KetQuaLoc, NguonLoc } from "@/ui/vung-loc";
+import { ManSanSang } from "./san-sang";
 
 /**
  * Dong chu cho nguon "dong-bo": ban chup that cua bang tinh do Apps Script day
@@ -52,11 +58,80 @@ async function moTaDongBo(t: BoChu): Promise<string> {
 /**
  * Hai kieu xem chung mot bo loc. Bang la mac dinh vi nguoi dung doi chieu voi
  * bang tinh; luoi anh de luot xem mau.
+ *
+ * "san-sang" (02/12/2026) la kieu thu ba nhung KHAC han: no doc tab Ready to ship,
+ * co bo loc rieng, va khong dung toi bang dieu khien cua tab Catalogue-OL.
  */
-type KieuXem = "bang" | "luoi";
+type KieuXem = "bang" | "luoi" | "san-sang";
 
 function docKieuXem(v: string | undefined): KieuXem {
-  return v === "luoi" ? "luoi" : "bang";
+  return v === "luoi" ? "luoi" : v === "san-sang" ? "san-sang" : "bang";
+}
+
+/**
+ * Dong nguon cua man READY TO SHIP. Ba cau, ba hanh dong khac nhau: chua dong bo ->
+ * dan script moi; tep tren may -> dang xem thu; co moc -> du lieu that, moi den dau.
+ */
+function moTaNguonSanSang(kq: DanhSachSanSang, t: BoChu): string {
+  if (!kq.coTep) return t.san_sang.chua_dong_bo;
+  if (kq.luc === null) return t.san_sang.nguon_tep;
+  return t.san_sang.nguon_dong_bo.replace("{luc}", dinhDangLuc(new Date(kq.luc)));
+}
+
+/** Tieu de trang + dong nguon (null = khong co dong nguon). Dung chung cho moi kieu xem. */
+function TieuDe({ t, moTa }: { t: BoChu; moTa: string | null }) {
+  return (
+    <div className="mb-10">
+      {/* Chu hoa nen can gian chu rong hon chu thuong; 0.06em la muc du tho
+          de tung chu tach ra ma chua roi thanh nhan eyebrow. */}
+      <h1 className="font-title text-[32px] uppercase leading-none tracking-[0.06em] text-hp-ink">
+        {t.catalogue_sheet.tieu_de}
+      </h1>
+      {moTa !== null && <p className="mt-3 text-xs text-hp-muted">{moTa}</p>}
+      <div className="mt-5 h-px bg-hp-rule" />
+    </div>
+  );
+}
+
+/**
+ * Thanh chon kieu xem — dung chung ca ba kieu. Kieu xem khong dung mau hong: ngan sach
+ * hong da chi het cho vien focus o tim kiem va gach chan bo loc dang bat. O day phan
+ * biet bang ink/muted. flex-wrap: ba link + nhan van vua man dien thoai.
+ */
+function ThanhKieuXem({
+  sp,
+  kieuXem,
+  t,
+}: {
+  sp: Record<string, string | undefined>;
+  kieuXem: KieuXem;
+  t: BoChu;
+}) {
+  return (
+    <div className="mb-6 flex flex-wrap items-baseline gap-x-6 gap-y-2">
+      <span className="text-[11px] uppercase tracking-[0.14em] text-hp-muted">
+        {t.catalogue_sheet.xem_nhan}
+      </span>
+      {([
+        ["bang", t.catalogue_sheet.xem_bang],
+        ["luoi", t.catalogue_sheet.xem_luoi],
+        ["san-sang", t.catalogue_sheet.xem_san_sang],
+      ] as const).map(([gia_tri, nhan]) => (
+        <Link
+          key={gia_tri}
+          href={urlDoiKieuXem(sp, gia_tri)}
+          aria-current={kieuXem === gia_tri ? "page" : undefined}
+          className={`border-b-2 pb-0.5 text-[11px] uppercase tracking-[0.14em]
+                      transition-colors duration-150
+                      ${kieuXem === gia_tri
+                        ? "border-hp-ink text-hp-ink"
+                        : "border-transparent text-hp-muted hover:text-hp-ink"}`}
+        >
+          {nhan}
+        </Link>
+      ))}
+    </div>
+  );
 }
 
 /** Giu nguyen moi tham so hien co, chi doi rieng mot cai. */
@@ -166,6 +241,26 @@ export default async function TrangCatalogueSheet({
   const loc = docBoLocTuUrl(sp);
   const kieuXem = docKieuXem(sp.xem);
 
+  // READY TO SHIP doc tab rieng va KHONG dong toi tab Catalogue-OL: tab kia hong thi
+  // man nay van dung duoc, va nguoc lai.
+  if (kieuXem === "san-sang") {
+    let kq: DanhSachSanSang | null = null;
+    try {
+      kq = await layDanhSachSanSang();
+    } catch (loi) {
+      console.error("[catalogue-sheet] loi doc tab Ready to ship:", loi);
+    }
+    return (
+      <>
+        <TieuDe t={t} moTa={kq === null ? null : moTaNguonSanSang(kq, t)} />
+        <ThanhKieuXem sp={sp} kieuXem={kieuXem} t={t} />
+        {kq === null
+          ? <p className="text-sm text-hp-pink-strong">{t.san_sang.loi_doc}</p>
+          : <ManSanSang kq={kq} sp={sp} t={t} />}
+      </>
+    );
+  }
+
   let tatCa: DongCatalogue[];
   try {
     tatCa = await layDanhSachCatalogue();
@@ -205,15 +300,7 @@ export default async function TrangCatalogueSheet({
 
   return (
     <>
-      <div className="mb-10">
-        {/* Chu hoa nen can gian chu rong hon chu thuong; 0.06em la muc du tho
-            de tung chu tach ra ma chua roi thanh nhan eyebrow. */}
-        <h1 className="font-title text-[32px] uppercase leading-none tracking-[0.06em] text-hp-ink">
-          {t.catalogue_sheet.tieu_de}
-        </h1>
-        <p className="mt-3 text-xs text-hp-muted">{moTaNguon}</p>
-        <div className="mt-5 h-px bg-hp-rule" />
-      </div>
+      <TieuDe t={t} moTa={moTaNguon} />
 
       {/* Thanh bo loc va vung ket qua la anh em, khong ai thay trang thai cua
           ai. NguonLoc noi hai ben lai: luc dieu huong dang chay thi ket qua tu
@@ -241,30 +328,7 @@ export default async function TrangCatalogueSheet({
 
       <KetQuaLoc>
 
-      {/* Kieu xem khong dung mau hong: ngan sach hong da chi het cho vien focus
-          o tim kiem va gach chan bo loc dang bat. O day phan biet bang ink/muted. */}
-      <div className="mb-6 flex items-baseline gap-6">
-        <span className="text-[11px] uppercase tracking-[0.14em] text-hp-muted">
-          {t.catalogue_sheet.xem_nhan}
-        </span>
-        {([
-          ["bang", t.catalogue_sheet.xem_bang],
-          ["luoi", t.catalogue_sheet.xem_luoi],
-        ] as const).map(([gia_tri, nhan]) => (
-          <Link
-            key={gia_tri}
-            href={urlDoiKieuXem(sp, gia_tri)}
-            aria-current={kieuXem === gia_tri ? "page" : undefined}
-            className={`border-b-2 pb-0.5 text-[11px] uppercase tracking-[0.14em]
-                        transition-colors duration-150
-                        ${kieuXem === gia_tri
-                          ? "border-hp-ink text-hp-ink"
-                          : "border-transparent text-hp-muted hover:text-hp-ink"}`}
-          >
-            {nhan}
-          </Link>
-        ))}
-      </div>
+      <ThanhKieuXem sp={sp} kieuXem={kieuXem} t={t} />
 
       {/* Luoi anh khong co hang tieu de de bam, nen cach xep phai co cho rieng.
           Bang thi khong can — dau cot cua no chinh la nut xep. */}
