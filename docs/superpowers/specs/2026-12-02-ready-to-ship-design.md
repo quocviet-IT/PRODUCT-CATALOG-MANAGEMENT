@@ -40,6 +40,8 @@ bấm "Tạo catalogue" và gửi link `/c/<slug>` cho khách đúng như quy tr
 | 5 | Dòng có điền cột **Sold** bị ẩn khỏi danh sách và không thêm vào catalogue mới được. Catalogue đã gửi giữ nguyên. | Đề xuất 02/12, anh không phản đối |
 | 6 | Một catalogue được trộn cả mẫu tab Catalogue-OL lẫn món Ready to ship. | Đề xuất 02/12, anh không phản đối |
 | 7 | Không đổi Script Property: tên tab Ready to ship viết sẵn trong script, Script Property `TAB_SAN_SANG` chỉ dùng để đè khi tab đổi tên. | Đề xuất 02/12 |
+| 8 | Cột **Sold** bắt buộc: đổi tên hay xoá cột thì web từ chối cả tab và giữ bản cũ, không bao giờ coi mọi món là còn hàng. | Anh, 02/12 (sau review) |
+| 9 | Bố cục **Lưới ảnh** của trang khách: mẫu không có ảnh nào vẫn có một ô nền trống cùng cỡ, kèm mã và thông số (trước đó mẫu như vậy biến mất khỏi lưới). Áp dụng cho mọi mẫu không ảnh. | Anh, 02/12 (sau review) |
 
 ## Thiết kế
 
@@ -52,9 +54,10 @@ hàm `chuanHoaTieuDe` của `catalogue.mapper.ts`.
   "sku" và "chi tiết sản phẩm". Hôm nay đó là dòng 3; sheet chèn thêm dòng trên cùng thì
   vẫn đọc đúng.
 - **Cột bắt buộc** (thiếu thì ném `LoiThieuCot`): SKU, Mã (`"mã"`), Chi tiết sản phẩm,
-  Loại, Chất liệu, Hình đã xử lý. Cột "Hình đã xử lý" bắt buộc vì mất nó thì cả tab mất ảnh
-  mà không ai hay.
-- **Cột tuỳ chọn**: Size, Ổ chủ, Link folder/drive lưu trữ hình ảnh/clip (ảnh thô), Sold.
+  Loại, Chất liệu, Hình đã xử lý, Sold. Cột "Hình đã xử lý" bắt buộc vì mất nó thì cả tab
+  mất ảnh mà không ai hay; cột Sold bắt buộc vì mất nó thì món đã bán thành chọn được
+  (quyết định 8).
+- **Cột tuỳ chọn**: Size, Ổ chủ, Link folder/drive lưu trữ hình ảnh/clip (ảnh thô).
   Cột Hình ảnh, Ngày up IG, Tình trạng, STT không đọc.
 - Bỏ dòng trống (không SKU, không mã, không chi tiết).
 - Liên kết thư mục đọc cả hyperlink lẫn chip Drive (`chipRuns`), như hàm `lienKet` hiện có.

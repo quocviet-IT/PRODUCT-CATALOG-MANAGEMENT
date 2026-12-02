@@ -102,7 +102,9 @@ const COT = {
   size:      { ten: "Size",              batBuoc: false, nhan: ["size"] },
   oChu:      { ten: "Ổ chủ",             batBuoc: false, nhan: ["ổ chủ"] },
   thuMucTho: { ten: "Link folder",       batBuoc: false, nhan: [], tienTo: "link folder" },
-  sold:      { ten: "Sold",              batBuoc: false, nhan: ["sold"] },
+  // Bat buoc (anh chot 02/12/2026 sau review): mat cot nay thi moi mon thanh "con hang"
+  // va mon DA BAN lot vao catalogue gui khach. Doi ten cot thi web tra 422, giu ban cu.
+  sold:      { ten: "Sold",              batBuoc: true,  nhan: ["sold"] },
 } satisfies Record<string, DinhNghiaCot>;
 
 type TenTruong = keyof typeof COT;

@@ -98,7 +98,7 @@ các món còn hàng của tab "Catalogue - OL Ready to ship". Mỗi phút, ngay
 - **Lỗi phần này không làm hỏng tab chính.** Tab đổi tên, mất cột bắt buộc hay web
   từ chối đều chỉ ghi một dòng `READY TO SHIP loi …` trong nhật ký; tab Catalogue-OL
   vẫn đồng bộ như thường, web giữ bản Ready to ship cũ.
-- **Cột bắt buộc:** SKU, Mã, Chi tiết sản phẩm, Loại, Chất liệu, Hình đã xử lý. Dòng
+- **Cột bắt buộc:** SKU, Mã, Chi tiết sản phẩm, Loại, Chất liệu, Hình đã xử lý, Sold. Dòng
   tiêu đề được tìm trong 5 dòng đầu, nên chèn thêm dòng trên cùng không sao.
 - **Khoá là cột Mã.** Món cùng mã gộp một thẻ gửi khách, thẻ liệt kê từng món. Món
   chưa có mã vẫn hiện nhưng không chọn được; điền Mã là chọn được sau khoảng một phút.

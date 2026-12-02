@@ -96,6 +96,13 @@ describe("anhXaBangSanSang", () => {
     expect(() => anhXaBangSanSang(boCot)).toThrow(/Hình đã xử lý/);
   });
 
+  it("cot Sold la bat buoc: mat cot thi tu choi ca tab, khong coi moi mon la con hang", () => {
+    const boSold = bangSanSang.map((h, i) =>
+      i === 2 ? h.map((x) => (x.formattedValue === "Sold" ? {} : x)) : h);
+    expect(() => anhXaBangSanSang(boSold)).toThrow(LoiThieuCot);
+    expect(() => anhXaBangSanSang(boSold)).toThrow(/Sold/);
+  });
+
   it("nem LoiThieuCot khi 5 dong dau khong co dong tieu de nao (doc nham tab)", () => {
     expect(() => anhXaBangSanSang([])).toThrow(LoiThieuCot);
     const lech: OTho[][] = Array.from({ length: 6 }, () => [{ formattedValue: "x" }]);
