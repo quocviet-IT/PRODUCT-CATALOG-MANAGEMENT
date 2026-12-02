@@ -119,8 +119,17 @@ export function khoaMau(d: DongCatalogue): string {
  * Chep tung mon qua DUNG ba truong duoc phep — khong spread: DongCatalogue la du lieu
  * noi bo, mot truong them vao do sau nay khong duoc tu lot qua ranh gioi khach.
  */
+/**
+ * Trong luong cua mot mon Ready to ship, DOC tu du lieu catalogue. Catalogue luu truoc
+ * 02/12/2026 toi giu MOT so (hay null); tu do la mang. Doc ca hai, bo gia tri rac.
+ */
+export function cacTrongLuong(v: unknown): number[] {
+  if (Array.isArray(v)) return v.filter((x): x is number => typeof x === "number" && Number.isFinite(x));
+  return typeof v === "number" && Number.isFinite(v) ? [v] : [];
+}
+
 function chepMon(ds: readonly MonSanSang[]): MonSanSang[] {
-  return ds.map((m) => ({ chatLieu: m.chatLieu, size: m.size, trongLuong: m.trongLuong }));
+  return ds.map((m) => ({ chatLieu: m.chatLieu, size: m.size, trongLuong: cacTrongLuong(m.trongLuong) }));
 }
 
 export const SO_MUC_TOI_DA = 100;

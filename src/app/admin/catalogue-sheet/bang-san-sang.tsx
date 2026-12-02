@@ -86,7 +86,9 @@ export function BangSanSang({ ds, t }: { ds: DongSanSang[]; t: BoChu }) {
                 <td className={O_GON}>{chu(d.chatLieu)}</td>
                 <td className={O_GON}>{chu(d.size)}</td>
                 <td className={O_DU_LIEU}>{chu(d.oChu)}</td>
-                <td className={O_SO}>{chu(dinhDangGam(d.trongLuong))}</td>
+                <td className={O_SO}>
+                  {chu(d.trongLuong.length === 0 ? null : d.trongLuong.map((x) => dinhDangGam(x)).join(" / "))}
+                </td>
                 <td className={`${O_DU_LIEU} min-w-[16rem]`}>{chu(d.chiTiet)}</td>
                 <td className={O_DU_LIEU}>
                   {d.urlThuMucTho === null && d.urlThuMuc === null ? (

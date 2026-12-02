@@ -35,8 +35,8 @@ describe("dungNguonSanSang", () => {
       tlVang: null, sku: null, chiTiet: null, oChu: null, urlThuMuc: null, idThuMuc: null,
     });
     expect(d.sanSang).toEqual([
-      { chatLieu: "18KW", size: "4.75", trongLuong: 3.67 },
-      { chatLieu: "18KW", size: "5", trongLuong: 3.72 },
+      { chatLieu: "18KW", size: "4.75", trongLuong: [3.67] },
+      { chatLieu: "18KW", size: "5", trongLuong: [3.72] },
     ]);
     expect(khoaMau(d)).toBe("rts:D90001");
   });
@@ -66,8 +66,8 @@ describe("the Ready to ship qua ranh gioi khach", () => {
     expect(muc).toHaveLength(1);
     expect(muc[0].maMau).toBe("D90001");
     expect(muc[0].sanSang).toEqual([
-      { chatLieu: "18KW", size: "4.75", trongLuong: 3.67 },
-      { chatLieu: "18KW", size: "5", trongLuong: 3.72 },
+      { chatLieu: "18KW", size: "4.75", trongLuong: [3.67] },
+      { chatLieu: "18KW", size: "5", trongLuong: [3.72] },
     ]);
     expect(Object.keys(muc[0]).sort()).toEqual(
       ["anh", "chatLieu", "loaiSp", "maMau", "mau", "sanSang", "size", "tlVang"],

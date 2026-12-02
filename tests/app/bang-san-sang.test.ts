@@ -45,6 +45,11 @@ describe("BangSanSang", () => {
     expect(html).toContain(t.catalogue_sheet.chua_co_anh);
   });
 
+  it("cap nhan gop mot dong: cot trong luong ghi du, ngan bang /", () => {
+    const cap = { ...conHang[0], trongLuong: [3.67, 5.25] };
+    expect(ve([cap])).toContain("3,67 / 5,25");
+  });
+
   it("link Drive mo thu muc anh tho va anh da xu ly cho sale", () => {
     const html = ve();
     expect(html).toContain(`href="https://drive.google.com/drive/folders/${TM_THO_A}"`);

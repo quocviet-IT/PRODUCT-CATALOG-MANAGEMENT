@@ -19,7 +19,7 @@ const { chuThongSo, thongSo } = await import("@/app/catalogue/[slug]/bo-cuc-chun
 const { ThanCatalogue } = await import("@/app/catalogue/[slug]/bo-cuc");
 
 const t = boChu("vi");
-const mon = (chatLieu: string, size: string | null, trongLuong: number | null) =>
+const mon = (chatLieu: string, size: string | null, trongLuong: number[]) =>
   ({ chatLieu, size, trongLuong });
 
 function gd(hien?: Partial<GiaoDienCatalogue["hien"]>, boCuc: BoCuc = "danh-sach"): GiaoDienCatalogue {
@@ -28,16 +28,16 @@ function gd(hien?: Partial<GiaoDienCatalogue["hien"]>, boCuc: BoCuc = "danh-sach
 
 const MOT_MON: MucCatalogue = {
   maMau: "P90010", loaiSp: "Pendant", chatLieu: "14KY", mau: null, size: "16inch", tlVang: null,
-  anh: [], sanSang: [mon("14KY", "16inch", 2.1)],
+  anh: [], sanSang: [mon("14KY", "16inch", [2.1])],
 };
 const CUNG_VANG: MucCatalogue = {
   maMau: "D90001", loaiSp: "Ring", chatLieu: "18KW", mau: null, size: null, tlVang: null,
   anh: [{ fileId: "a-1", ten: "IMG_1.jpg" }],
-  sanSang: [mon("18KW", "4.75", 3.67), mon("18KW", "5", 3.72)],
+  sanSang: [mon("18KW", "4.75", [3.67]), mon("18KW", "5", [3.72])],
 };
 const KHAC_VANG: MucCatalogue = {
   maMau: "C90003", loaiSp: "Chain", chatLieu: "18KY, 18KW", mau: null, size: null, tlVang: null,
-  anh: [], sanSang: [mon("18KY", "18inch", 54.05), mon("18KW", "20inch", null)],
+  anh: [], sanSang: [mon("18KY", "18inch", [54.05]), mon("18KW", "20inch", [])],
 };
 
 const MON_1 = t.san_sang.mon_so.replace("{n}", "1");
@@ -85,6 +85,18 @@ describe("thongSo — the Ready to ship", () => {
   it("dong sale tu go van noi vao SAU cung", () => {
     const ts = thongSo({ ...MOT_MON, thongSoThem: [{ nhan: "Khắc tên", giaTri: "Miễn phí" }] }, gd(), t);
     expect(ts.at(-1)).toEqual(["Khắc tên", "Miễn phí", true]);
+  });
+
+  it("cap nhan gop mot dong: ghi DU cac trong luong, theo thu tu", () => {
+    const cap: MucCatalogue = { ...MOT_MON, size: "4.75, 8", sanSang: [mon("18KW", "4.75, 8", [3.67, 5.25])] };
+    expect(thongSo(cap, gd(), t)).toContainEqual([t.san_sang.trong_luong, "3,67 g, 5,25 g"]);
+  });
+
+  it("catalogue da luu truoc ban sua (trongLuong la MOT so hay null) van hien dung", () => {
+    const cu = (tl: unknown): MucCatalogue =>
+      ({ ...MOT_MON, sanSang: [{ chatLieu: "14KY", size: "16inch", trongLuong: tl }] }) as unknown as MucCatalogue;
+    expect(thongSo(cu(2.1), gd(), t)).toContainEqual([t.san_sang.trong_luong, "2,10 g"]);
+    expect(thongSo(cu(null), gd(), t).map(([nhan]) => nhan)).not.toContain(t.san_sang.trong_luong);
   });
 
   it("bo cuc chi in gia tri van in nhan cua dong mon", () => {

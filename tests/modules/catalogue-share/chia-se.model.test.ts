@@ -21,6 +21,7 @@ import {
   sapXepMuc,
   tuoiVangCaoNhat,
   tenHienThi,
+  cacTrongLuong,
   type NguonMau,
 } from "@/modules/catalogue-share/chia-se.model";
 
@@ -423,5 +424,15 @@ describe("nhieu dong cung mot ma mau", () => {
     const hien = dungMucDeChon(nguon)[0];
     const noiDung = dungNoiDung(nguon, [{ ma: "C10045", anh: hien.anh.map((a) => a.fileId) }]);
     expect(noiDung.muc[0].anh).toHaveLength(4);
+  });
+});
+
+describe("cacTrongLuong — doc trong luong ca kieu cu", () => {
+  it("mang so giu nguyen; mot so thanh mang; con lai la rong", () => {
+    expect(cacTrongLuong([3.67, 5.25])).toEqual([3.67, 5.25]);
+    expect(cacTrongLuong(3.67)).toEqual([3.67]);
+    expect(cacTrongLuong(null)).toEqual([]);
+    expect(cacTrongLuong(undefined)).toEqual([]);
+    expect(cacTrongLuong(["x", Number.NaN, 2])).toEqual([2]);
   });
 });

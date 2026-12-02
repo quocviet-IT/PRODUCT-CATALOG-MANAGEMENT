@@ -31,8 +31,11 @@ export type DongSanSang = {
   /** Dung nhu o Size — khong lui ve "Size ..." trong chuoi chi tiet. */
   size: string | null;
   oChu: string | null;
-  /** Gram, tach tu chiTiet theo tachTrongLuong. */
-  trongLuong: number | null;
+  /**
+   * Gram, MOI so tach tu chiTiet theo tachTrongLuong, theo thu tu. Cap nhan gop mot dong
+   * tren sheet co hai (anh chot 02/12/2026: ghi du, khong tach mon). [] = khong doc duoc.
+   */
+  trongLuong: number[];
   /** Cot "Link folder/drive luu tru hinh anh/clip": anh THO, chi sale mo tren Drive. */
   urlThuMucTho: string | null;
   /** Cot "Hinh da xu ly": nguon anh DUY NHAT duoc phep toi tay khach. */
@@ -66,21 +69,24 @@ export function laKhoaSanSang(khoa: string): boolean {
 }
 
 /**
- * Trong luong: so DAU TIEN dung LIEN truoc "gr" hoac "g" (khong phan biet hoa
+ * Trong luong: MOI so dung LIEN truoc "gr" hoac "g" (khong phan biet hoa
  * thuong), ngay sau khong phai chu cai; dau cham hay dau phay thap phan.
+ * Cap nhan gop mot dong (o Chi tiet hai dong) cho ra hai so, theo thu tu.
  *
  * "3.67gr" -> 3.67; "3.72g" -> 3.72; "54.05GR" -> 54.05; "6.47R" (go thieu chu g)
  * -> null. KHONG doan: khach thay dung con so sheet ghi, hoac khong thay gi. Khong
  * tru phan kim cuong (anh chot 02/12/2026) — khac tinhTlVangSuyRa cua tab chinh.
  */
-const TRONG_LUONG = /(\d+(?:[.,]\d+)?)(?:gr|g)(?![a-z])/i;
+const TRONG_LUONG = /(\d+(?:[.,]\d+)?)(?:gr|g)(?![a-z])/gi;
 
-export function tachTrongLuong(chiTiet: string | null): number | null {
-  if (!chiTiet) return null;
-  const m = TRONG_LUONG.exec(chiTiet);
-  if (!m) return null;
-  const so = Number(m[1].replace(",", "."));
-  return Number.isFinite(so) ? so : null;
+export function tachTrongLuong(chiTiet: string | null): number[] {
+  if (!chiTiet) return [];
+  const ra: number[] = [];
+  for (const m of chiTiet.matchAll(TRONG_LUONG)) {
+    const so = Number(m[1].replace(",", "."));
+    if (Number.isFinite(so)) ra.push(so);
+  }
+  return ra;
 }
 
 type DinhNghiaCot = {

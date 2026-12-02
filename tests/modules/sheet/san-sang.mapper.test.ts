@@ -10,21 +10,27 @@ const COT_SOLD = 13;
 
 describe("tachTrongLuong", () => {
   it("lay so dung LIEN truoc gr hoac g, khong phan biet hoa thuong", () => {
-    expect(tachTrongLuong("DIARI:WHT 1RD/0.009ct 3.67gr D10134 Size 4.75")).toBe(3.67);
-    expect(tachTrongLuong("3.72g D10134")).toBe(3.72);
-    expect(tachTrongLuong("18KY CHAIN 54.05GR")).toBe(54.05);
-    expect(tachTrongLuong("RING 2gr")).toBe(2);
+    expect(tachTrongLuong("DIARI:WHT 1RD/0.009ct 3.67gr D10134 Size 4.75")).toEqual([3.67]);
+    expect(tachTrongLuong("3.72g D10134")).toEqual([3.72]);
+    expect(tachTrongLuong("18KY CHAIN 54.05GR")).toEqual([54.05]);
+    expect(tachTrongLuong("RING 2gr")).toEqual([2]);
+  });
+
+  it("o Chi tiet co nhieu chiec (cap nhan gop mot dong) thi lay DU, theo thu tu", () => {
+    expect(tachTrongLuong(
+      "DIARI:WHT 1RD/0.009ct 3.67gr D10134 Size 4.75,\nDIARI:WHT 1RD/0.013ct 5.25gr D10134 Size 8",
+    )).toEqual([3.67, 5.25]);
   });
 
   it("nhan dau phay thap phan", () => {
-    expect(tachTrongLuong("3,67gr")).toBe(3.67);
+    expect(tachTrongLuong("3,67gr")).toEqual([3.67]);
   });
 
   it("khong doan: go thieu chu g, co khoang trang, hay chu cai theo sau", () => {
-    expect(tachTrongLuong("18KW CHAIN 6.47R")).toBeNull();
-    expect(tachTrongLuong("PENDANT 5.20 GM")).toBeNull();
-    expect(tachTrongLuong("3.5gram")).toBeNull();
-    expect(tachTrongLuong(null)).toBeNull();
+    expect(tachTrongLuong("18KW CHAIN 6.47R")).toEqual([]);
+    expect(tachTrongLuong("PENDANT 5.20 GM")).toEqual([]);
+    expect(tachTrongLuong("3.5gram")).toEqual([]);
+    expect(tachTrongLuong(null)).toEqual([]);
   });
 });
 
@@ -45,7 +51,7 @@ describe("anhXaBangSanSang", () => {
       chatLieu: "18KW",
       size: "4.75",
       oChu: null,
-      trongLuong: 3.67,
+      trongLuong: [3.67],
       urlThuMucTho: thuMuc(TM_THO_A),
       urlThuMuc: thuMuc(TM_XU_LY_A),
       idThuMuc: TM_XU_LY_A,
@@ -59,7 +65,7 @@ describe("anhXaBangSanSang", () => {
   });
 
   it("trong luong tung mon theo dung quy tac", () => {
-    expect(ds.map((d) => d.trongLuong)).toEqual([3.67, 3.72, 54.05, null, 2.1, 1.5]);
+    expect(ds.map((d) => d.trongLuong)).toEqual([[3.67], [3.72], [54.05], [], [2.1], [1.5]]);
   });
 
   it("o Sold co chu la da ban", () => {
@@ -74,7 +80,7 @@ describe("anhXaBangSanSang", () => {
   });
 
   it("mon khong co ma van duoc doc, ma = null", () => {
-    expect(ds[5]).toMatchObject({ sku: "900006", ma: null, oChu: "RD 3mm", trongLuong: 1.5 });
+    expect(ds[5]).toMatchObject({ sku: "900006", ma: null, oChu: "RD 3mm", trongLuong: [1.5] });
   });
 
   it("van doc dung khi sheet chen them dong tren cung", () => {

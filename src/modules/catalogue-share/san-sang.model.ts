@@ -51,7 +51,7 @@ export function dungNguonSanSang(
 ): NguonMau {
   const dau = mon[0];
   const sanSang: MonSanSang[] = mon.map((m) => ({
-    chatLieu: m.chatLieu, size: m.size, trongLuong: m.trongLuong,
+    chatLieu: m.chatLieu, size: m.size, trongLuong: [...m.trongLuong],
   }));
   const d: DongCatalogue = {
     dongSheet: dau.dongSheet,

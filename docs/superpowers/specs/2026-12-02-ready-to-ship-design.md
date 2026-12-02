@@ -42,6 +42,7 @@ bấm "Tạo catalogue" và gửi link `/c/<slug>` cho khách đúng như quy tr
 | 7 | Không đổi Script Property: tên tab Ready to ship viết sẵn trong script, Script Property `TAB_SAN_SANG` chỉ dùng để đè khi tab đổi tên. | Đề xuất 02/12 |
 | 8 | Cột **Sold** bắt buộc: đổi tên hay xoá cột thì web từ chối cả tab và giữ bản cũ, không bao giờ coi mọi món là còn hàng. | Anh, 02/12 (sau review) |
 | 9 | Bố cục **Lưới ảnh** của trang khách: mẫu không có ảnh nào vẫn có một ô nền trống cùng cỡ, kèm mã và thông số (trước đó mẫu như vậy biến mất khỏi lưới). Áp dụng cho mọi mẫu không ảnh. | Anh, 02/12 (sau review) |
+| 10 | Ô Chi tiết có nhiều trọng lượng (cặp nhẫn gộp một dòng: hai SKU, hai dòng chi tiết, Size "4.75, 8") vẫn là **một món**; thẻ khách **ghi đủ các trọng lượng** theo thứ tự: "Trọng lượng: 3,67 g, 5,25 g". Catalogue lưu trước đó (trọng lượng là một số) vẫn đọc được. | Anh, 02/12 (sau khi kiểm bản thật) |
 
 ## Thiết kế
 

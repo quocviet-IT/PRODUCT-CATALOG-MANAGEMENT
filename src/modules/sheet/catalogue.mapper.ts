@@ -21,9 +21,10 @@ export type CoBatThuong =
  * Mot mon hang co san trong the Ready to ship (02/12/2026). BA truong nay — va chi ba
  * truong nay — duoc phep toi tay khach (anh chot quyet dinh 2 va 4): trong luong dung
  * nhu sheet ghi, size va chat lieu tung mon. SKU, chuoi chi tiet, o chu, lien ket
- * Drive KHONG nam o day.
+ * Drive KHONG nam o day. trongLuong la MANG (cap nhan gop mot dong co hai). Catalogue luu
+ * truoc 02/12/2026 toi co the con la MOT so hay null — doc qua cacTrongLuong().
  */
-export type MonSanSang = { chatLieu: string | null; size: string | null; trongLuong: number | null };
+export type MonSanSang = { chatLieu: string | null; size: string | null; trongLuong: number[] };
 
 export type DongCatalogue = {
   dongSheet: number;

@@ -14,7 +14,7 @@ const { dungMuc } = await import("@/app/catalogue/tao/xem-truoc");
 
 const CO_SAN: MucDeChon = {
   ma: "rts:D90001", maMau: "D90001", loaiSp: "Ring", chatLieu: "18KW", mau: null, size: null,
-  tlVang: null, anh: [], sanSang: [{ chatLieu: "18KW", size: "4.75", trongLuong: 3.67 }],
+  tlVang: null, anh: [], sanSang: [{ chatLieu: "18KW", size: "4.75", trongLuong: [3.67] }],
 };
 const THUONG: MucDeChon = {
   ma: "D1", maMau: "D1", loaiSp: null, chatLieu: null, mau: null, size: null, tlVang: null, anh: [],

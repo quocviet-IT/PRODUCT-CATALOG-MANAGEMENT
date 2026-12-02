@@ -1,6 +1,6 @@
 import type { BoChu } from "@/messages";
 import { AnhTai } from "@/ui/anh-tai";
-import type { MucCatalogue } from "@/modules/catalogue-share/chia-se.model";
+import { cacTrongLuong, type MucCatalogue } from "@/modules/catalogue-share/chia-se.model";
 import type { GiaoDienCatalogue } from "@/modules/catalogue-share/giao-dien.model";
 
 /**
@@ -11,6 +11,15 @@ import type { GiaoDienCatalogue } from "@/modules/catalogue-share/giao-dien.mode
 
 function gam(v: number | null): string | null {
   return v === null ? null : `${v.toFixed(2).replace(".", ",")} g`;
+}
+
+/**
+ * Trong luong mot mon Ready to ship: "3,67 g" hay "3,67 g, 5,25 g" (cap nhan gop mot dong —
+ * anh chot 02/12/2026: ghi du). Doc ca catalogue cu luu MOT so. Khong co -> null.
+ */
+function chuTrongLuong(v: unknown): string | null {
+  const ds = cacTrongLuong(v);
+  return ds.length === 0 ? null : ds.map((x) => gam(x)).join(", ");
 }
 
 /**
@@ -58,7 +67,7 @@ function thongSoSanSang(m: MucCatalogue, g: GiaoDienCatalogue, t: BoChu): DongTh
   const ra: DongThongSo[] = [[t.san_sang.tinh_trang, t.san_sang.co_san]];
 
   if (mon.length === 1) {
-    const tl = gam(mon[0].trongLuong);
+    const tl = chuTrongLuong(mon[0].trongLuong);
     if (g.hien.tlVang && tl !== null) ra.push([t.san_sang.trong_luong, tl]);
     return ra;
   }
@@ -70,7 +79,7 @@ function thongSoSanSang(m: MucCatalogue, g: GiaoDienCatalogue, t: BoChu): DongTh
     const phan = [
       khacChatLieu ? x.chatLieu : null,
       g.hien.size && x.size !== null ? `${t.catalogue_sheet.size_nhan} ${x.size}` : null,
-      g.hien.tlVang ? gam(x.trongLuong) : null,
+      g.hien.tlVang ? chuTrongLuong(x.trongLuong) : null,
     ].filter((p): p is string => p !== null);
     if (phan.length > 0) {
       ra.push([t.san_sang.mon_so.replace("{n}", String(i + 1)), phan.join(" · "), true]);
