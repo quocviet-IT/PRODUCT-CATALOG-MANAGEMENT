@@ -30,7 +30,7 @@ import { DoiAnhLon } from "@/app/catalogue/[slug]/doi-anh";
  */
 
 /** Dung danh sach muc y het cach may chu se dung khi thuc su tao. */
-function dungMuc(
+export function dungMuc(
   muc: MucDeChon[],
   anhGiu: Record<string, string[]>,
   gioiThieu: Record<string, string>,
@@ -52,6 +52,9 @@ function dungMuc(
       anh: m.anh.filter((a) => giu.has(a.fileId)),
       ...(gt ? { gioiThieu: gt } : {}),
       ...(ts.length > 0 ? { thongSoThem: ts } : {}),
+      // The Ready to ship: thieu dong nay la xem truoc noi doi — khach se thay "Co
+      // san" va tung mon, sale thi khong.
+      ...(m.sanSang ? { sanSang: m.sanSang } : {}),
     };
   });
 }

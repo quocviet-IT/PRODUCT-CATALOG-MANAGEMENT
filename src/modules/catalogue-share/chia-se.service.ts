@@ -2,7 +2,11 @@ import { randomBytes } from "node:crypto";
 import { and, desc, eq, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { catalogues, users } from "@/db/schema";
-import { layAnhCuaMau, layDanhSachCatalogue } from "@/modules/sheet/catalogue.service";
+import {
+  layAnhCuaMau, layDanhSachCatalogue, layDanhSachSanSang,
+} from "@/modules/sheet/catalogue.service";
+import { laKhoaSanSang } from "@/modules/sheet/san-sang.mapper";
+import { dungNguonSanSang, nhomSanSang } from "./san-sang.model";
 import type { AnhTrongThuMuc } from "@/modules/sheet/drive.client";
 import {
   DAI_MA_TOI_THIEU,
@@ -51,13 +55,24 @@ export class LoiCatalogueRong extends Error {
 }
 
 /**
- * Lay dong bang tinh + thu vien anh cho mot loat ma mau.
+ * Lay dong bang tinh + thu vien anh cho mot loat khoa.
+ *
+ * Hai loai khoa (02/12/2026): khoa tab Catalogue-OL di duong cu; khoa "rts:" lay tu
+ * tab Ready to ship, gom mon cung ma thanh MOT the. Gio chi co mot loai thi khong doc
+ * tab kia — tab nay hong khong lam hong gio chi co mon cua tab con lai.
  *
  * Doc thu vien anh SONG SONG: 20 mau ma goi tuan tu thi man hinh tao catalogue
  * doi hang chuc giay. layAnhCuaMau co bo dem 10 phut nen goi lai khong ton kem.
  */
 export async function layNguonTheoMa(ma: string[]): Promise<NguonMau[]> {
-  const canLay = new Set(ma);
+  const canChinh = new Set(ma.filter((k) => !laKhoaSanSang(k)));
+  const canSanSang = new Set(ma.filter(laKhoaSanSang));
+  const chinh = canChinh.size > 0 ? await layNguonChinh(canChinh) : [];
+  const sanSang = canSanSang.size > 0 ? await layNguonSanSang(canSanSang) : [];
+  return [...chinh, ...sanSang];
+}
+
+async function layNguonChinh(canLay: ReadonlySet<string>): Promise<NguonMau[]> {
   const ds = (await layDanhSachCatalogue()).filter((d) => canLay.has(khoaMau(d)));
 
   return Promise.all(
@@ -73,6 +88,32 @@ export async function layNguonTheoMa(ma: string[]): Promise<NguonMau[]> {
       }
     }),
   );
+}
+
+/**
+ * The Ready to ship cho nhung khoa duoc hoi. layDanhSachSanSang da bo mon da ban; ma
+ * het mon (ban het, bi xoa) thi khoa bien mat — nhu mau tab Catalogue-OL bi xoa.
+ */
+async function layNguonSanSang(canLay: ReadonlySet<string>): Promise<NguonMau[]> {
+  const nhom = nhomSanSang((await layDanhSachSanSang()).ds, canLay);
+
+  const thuMuc = new Set<string>();
+  for (const mon of nhom.values()) for (const d of mon) if (d.idThuMuc) thuMuc.add(d.idThuMuc);
+
+  const anhTheoThuMuc: Record<string, AnhTrongThuMuc[]> = {};
+  await Promise.all(
+    [...thuMuc].map(async (id) => {
+      try {
+        anhTheoThuMuc[id] = await layAnhCuaMau(id);
+      } catch (loi) {
+        // Mot thu muc hong chi lam thieu anh cua chinh no.
+        console.error(`[chia-se] loi doc thu muc anh ${id}:`, loi);
+        anhTheoThuMuc[id] = [];
+      }
+    }),
+  );
+
+  return [...nhom].map(([khoa, mon]) => dungNguonSanSang(khoa, mon, anhTheoThuMuc));
 }
 
 export type CatalogueDaLuu = {

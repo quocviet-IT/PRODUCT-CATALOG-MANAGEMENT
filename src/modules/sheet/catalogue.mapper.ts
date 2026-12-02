@@ -17,6 +17,14 @@ export type CoBatThuong =
   /** Thu muc anh cot Q da bi bo vao Thung rac — xem thu-muc-da-xoa.ts. */
   | "thu-muc-da-xoa";
 
+/**
+ * Mot mon hang co san trong the Ready to ship (02/12/2026). BA truong nay — va chi ba
+ * truong nay — duoc phep toi tay khach (anh chot quyet dinh 2 va 4): trong luong dung
+ * nhu sheet ghi, size va chat lieu tung mon. SKU, chuoi chi tiet, o chu, lien ket
+ * Drive KHONG nam o day.
+ */
+export type MonSanSang = { chatLieu: string | null; size: string | null; trongLuong: number | null };
+
 export type DongCatalogue = {
   dongSheet: number;
   sku: string | null;
@@ -74,6 +82,13 @@ export type DongCatalogue = {
   moTa1: string | null;
   moTa2: string | null;
   co: CoBatThuong[];
+  /**
+   * Khoa chon dat san. CHI the Ready to ship co (02/12/2026): khoa "rts:<ma>" khong
+   * suy ra duoc tu maMau / dongSheet nhu dong tab Catalogue-OL. Xem khoaMau.
+   */
+  khoa?: string;
+  /** Cac mon cua the Ready to ship, theo thu tu dong tren sheet. */
+  sanSang?: MonSanSang[];
 };
 
 export class LoiThieuCot extends Error {

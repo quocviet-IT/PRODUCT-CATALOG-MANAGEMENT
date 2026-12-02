@@ -1,5 +1,5 @@
 import { boDau } from "@/lib/vietnamese";
-import type { DongCatalogue } from "@/modules/sheet/catalogue.mapper";
+import type { DongCatalogue, MonSanSang } from "@/modules/sheet/catalogue.mapper";
 import type { AnhTrongThuMuc } from "@/modules/sheet/drive.client";
 
 /**
@@ -42,6 +42,12 @@ export type MucCatalogue = {
    * du lieu noi bo chep sang, va chi co khi ho co go.
    */
   thongSoThem?: ThongSoThem[];
+  /**
+   * Co truong nay = the hang CO SAN (tab Ready to ship, 02/12/2026): khach thay "Co
+   * san" va tung mon. Moi mon chi ba truong cua MonSanSang — quyet dinh rieng tu da
+   * chot, khong phai du lieu noi bo chep sang. Catalogue cu khong co truong nay.
+   */
+  sanSang?: MonSanSang[];
 };
 
 /** Mot dong thong so sale go tay: nhan trai, gia tri phai — hien nhu cac thong so khac. */
@@ -105,7 +111,16 @@ export type NguonMau = { d: DongCatalogue; anh: AnhTrongThuMuc[] };
  * du lieu chua hoan chinh, va no cung khong ton tai lau.
  */
 export function khoaMau(d: DongCatalogue): string {
-  return d.maMau ?? `dong-${d.dongSheet}`;
+  // The Ready to ship mang khoa dat san "rts:<ma>" — xem khoaSanSang.
+  return d.khoa ?? d.maMau ?? `dong-${d.dongSheet}`;
+}
+
+/**
+ * Chep tung mon qua DUNG ba truong duoc phep — khong spread: DongCatalogue la du lieu
+ * noi bo, mot truong them vao do sau nay khong duoc tu lot qua ranh gioi khach.
+ */
+function chepMon(ds: readonly MonSanSang[]): MonSanSang[] {
+  return ds.map((m) => ({ chatLieu: m.chatLieu, size: m.size, trongLuong: m.trongLuong }));
 }
 
 export const SO_MUC_TOI_DA = 100;
@@ -161,6 +176,7 @@ export function dungNoiDung(nguon: NguonMau[], chon: LuaChon[]): NoiDungCatalogu
       anh,
       ...(gioiThieu ? { gioiThieu } : {}),
       ...(thongSoThem.length > 0 ? { thongSoThem } : {}),
+      ...(n.d.sanSang ? { sanSang: chepMon(n.d.sanSang) } : {}),
     });
   }
 
@@ -375,6 +391,7 @@ export function dungMucDeChon(nguon: NguonMau[]): MucDeChon[] {
     size: d.size,
     tlVang: d.tlVang,
     anh: anh.map((a) => ({ fileId: a.fileId, ten: a.ten })),
+    ...(d.sanSang ? { sanSang: chepMon(d.sanSang) } : {}),
   }));
 }
 
