@@ -101,3 +101,18 @@ describe("the Ready to ship — hien o moi bo cuc", () => {
     expect(html).toContain("Size 5 · 3,72 g");
   });
 });
+
+describe("the khong co anh — van hien o moi bo cuc", () => {
+  const KHONG_ANH: MucCatalogue = { ...CUNG_VANG, anh: [] };
+  it.each(BO_CUC)("%s: khach thay ma va Co san du mau chua co anh", (boCuc) => {
+    const html = renderToStaticMarkup(createElement(ThanCatalogue, { muc: [KHONG_ANH], g: gd({}, boCuc), t }));
+    expect(html).toContain("D90001");
+    expect(html).toContain(t.san_sang.co_san);
+  });
+
+  it("luoi: mau khong anh chiem DUNG MOT o, khung nen khong co the anh", () => {
+    const html = renderToStaticMarkup(createElement(ThanCatalogue, { muc: [KHONG_ANH], g: gd({}, "luoi"), t }));
+    expect(html.split("<li").length - 1).toBe(1);
+    expect(html).not.toContain("data-anh=");
+  });
+});

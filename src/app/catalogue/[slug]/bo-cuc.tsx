@@ -147,21 +147,32 @@ function Luoi({ muc, g, t }: DoiSo) {
   // `dauMuc`: o dau tien cua mot mau. Chi o do moi hien dong thong so — mot mau
   // nam anh se lap y het mot dong chu nam lan lien nhau, va luc do luoi doc nhu
   // mot bang du lieu chu khong phai mot luoi anh.
-  const o = muc.flatMap((m) =>
-    m.anh.map((a, j) => ({ m, a, dauMuc: j === 0, chiTiet: thongSo(m, g, t) })),
-  );
+  //
+  // Mau KHONG co anh nao van giu MOT o (anh chot 02/12/2026): khung nen tron cung ty le,
+  // kem ma va thong so. Truoc do mau nhu vay bien mat khoi luoi ma khong ai hay — mon
+  // Ready to ship chua co "Hinh da xu ly" se vang mat ca catalogue.
+  const o = muc.flatMap((m) => {
+    const chiTiet = thongSo(m, g, t);
+    return m.anh.length === 0
+      ? [{ m, a: null as (typeof m.anh)[number] | null, dauMuc: true, chiTiet }]
+      : m.anh.map((a, j) => ({ m, a, dauMuc: j === 0, chiTiet }));
+  });
   return (
     <ul data-bo-cuc="luoi" className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3">
       {o.map((x, i) => (
-        <li key={`${x.a.fileId}-${i}`} className="break-inside-avoid">
-          <Anh
-            m={x.m}
-            fileId={x.a.fileId}
-            ten={x.a.ten}
-            rong={1000}
-            tyLe="aspect-[4/3]"
-            uuTien={i < 3}
-          />
+        <li key={x.a ? `${x.a.fileId}-${i}` : `khong-anh-${i}`} className="break-inside-avoid">
+          {x.a ? (
+            <Anh
+              m={x.m}
+              fileId={x.a.fileId}
+              ten={x.a.ten}
+              rong={1000}
+              tyLe="aspect-[4/3]"
+              uuTien={i < 3}
+            />
+          ) : (
+            <div aria-hidden className="aspect-[4/3] bg-hp-plate" />
+          )}
           <MaMau m={x.m} t={t} lop="mt-3" />
           {x.dauMuc && x.chiTiet.length > 0 && (
             <p className="mt-1 text-xs leading-relaxed text-hp-muted">
