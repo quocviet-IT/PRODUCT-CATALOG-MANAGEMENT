@@ -4,7 +4,7 @@ import type { AnhTrongThuMuc } from "@/modules/sheet/drive.client";
 import { FolderOpen, Images, Video } from "lucide-react";
 import type { BoChu } from "@/messages";
 import { nhanCo } from "./nhan-co";
-import { AnhTai } from "@/ui/anh-tai";
+import { ThuVienAnh } from "./thu-vien-anh";
 
 /**
  * Phan trinh bay chi tiet mot mau. KHONG doc du lieu, khong biet minh dang nam
@@ -103,65 +103,20 @@ export function ChiTietMau({
           ))}
       </div>
 
-      <div className="mt-8 mb-4 flex items-baseline gap-4">
-        <h3 className="text-[11px] uppercase tracking-[0.14em] text-hp-muted">
-          {t.catalogue_sheet.thu_vien_anh}
-        </h3>
-        {anh.length > 0 && (
-          <span className="text-xs tabular-nums text-hp-muted">
-            {t.catalogue_sheet.dem_anh.replace("{n}", String(anh.length))}
-          </span>
-        )}
-      </div>
-
-      {loiAnh ? (
-        <p className="text-sm text-hp-muted">{t.catalogue_sheet.loi_doc_anh}</p>
-      ) : anh.length === 0 ? (
-        /* Ba nguyen nhan khac han nhau, khong duoc gop thanh mot cau chung. */
-        <p className="text-sm text-hp-muted">
-          {d.idThuMuc === null
+      <ThuVienAnh
+        t={t}
+        anh={anh}
+        loiAnh={loiAnh}
+        khiBamAnh={khiBamAnh}
+        chuKhiTrong={
+          // Ba nguyen nhan khac han nhau, khong duoc gop thanh mot cau chung.
+          d.idThuMuc === null
             ? t.catalogue_sheet.chua_co_thu_muc
             : nguon === "mau"
               ? t.catalogue_sheet.thu_vien_ngoai_mau
-              : t.catalogue_sheet.thu_muc_rong}
-        </p>
-      ) : (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {anh.map((a) => {
-            const khung = (
-              <>
-                <div className="flex aspect-square items-center justify-center bg-hp-inset">
-                  <AnhTai
-                    src={`/api/anh-drive/${a.fileId}`}
-                    alt={a.ten}
-                    lop="h-full w-full object-contain"
-                  />
-                </div>
-                <p className="truncate px-2 py-1.5 text-[10px] text-hp-muted" title={a.ten}>
-                  {a.ten}
-                </p>
-              </>
-            );
-            return (
-              <li key={a.fileId} className="border border-hp-rule bg-hp-card">
-                {khiBamAnh ? (
-                  <button
-                    type="button"
-                    onClick={() => khiBamAnh(a)}
-                    aria-label={t.catalogue_sheet.phong_to.replace("{ten}", a.ten)}
-                    className="block w-full cursor-zoom-in text-left transition-colors
-                               duration-150 hover:bg-hp-inset"
-                  >
-                    {khung}
-                  </button>
-                ) : (
-                  khung
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      )}
+              : t.catalogue_sheet.thu_muc_rong
+        }
+      />
     </>
   );
 }
