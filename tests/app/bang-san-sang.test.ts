@@ -50,6 +50,12 @@ describe("BangSanSang", () => {
     expect(ve([cap])).toContain("3,67 / 5,25");
   });
 
+  it("khong co cot SKU: sale gui khach theo ma (anh bao an 03/12/2026)", () => {
+    const html = ve();
+    expect(html).not.toContain(`>${t.catalogue_sheet.cot_sku}<`);
+    for (const sku of ["900001", "900002", "900003", "900004"]) expect(html).not.toContain(sku);
+  });
+
   it("link Drive mo thu muc anh tho va anh da xu ly cho sale", () => {
     const html = ve();
     expect(html).toContain(`href="https://drive.google.com/drive/folders/${TM_THO_A}"`);

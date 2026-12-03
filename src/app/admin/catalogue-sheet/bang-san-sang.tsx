@@ -13,6 +13,9 @@ import { O_DU_LIEU, O_GON, O_SO, O_TIEU_DE, dinhDangGam } from "./o-bang";
  *
  * Chua co ngan chi tiet khi bam dong (ngoai pham vi lan nay), nen dong khong mang
  * data-dong va khong co con tro bam.
+ *
+ * KHONG co cot SKU (anh bao an 03/12/2026): sale chon va gui khach theo MA. O tim
+ * van khop SKU — ai cam so SKU tu kho van tim ra dong cua no.
  */
 
 const NHAN_NHO = "text-[10px] uppercase tracking-[0.14em] text-hp-muted";
@@ -33,7 +36,6 @@ export function BangSanSang({ ds, t }: { ds: DongSanSang[]; t: BoChu }) {
           <tr className="bg-hp-inset">
             <th className={O_TIEU_DE} aria-label={t.chia_se.tao_catalogue} />
             <th className={O_TIEU_DE}>{t.catalogue_sheet.cot_anh}</th>
-            <th className={O_TIEU_DE}>{t.catalogue_sheet.cot_sku}</th>
             <th className={O_TIEU_DE}>{t.san_sang.cot_ma}</th>
             <th className={O_TIEU_DE}>{t.san_sang.cot_loai}</th>
             <th className={O_TIEU_DE}>{t.catalogue_sheet.cot_chat_lieu}</th>
@@ -80,7 +82,6 @@ export function BangSanSang({ ds, t }: { ds: DongSanSang[]; t: BoChu }) {
                     )}
                   </div>
                 </td>
-                <td className={O_SO}>{chu(d.sku)}</td>
                 <td className={`${O_GON} text-hp-ink`}>{chu(d.ma)}</td>
                 <td className={O_GON}>{chu(d.loai)}</td>
                 <td className={O_GON}>{chu(d.chatLieu)}</td>
