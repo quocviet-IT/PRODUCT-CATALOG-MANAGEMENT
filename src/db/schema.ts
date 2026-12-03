@@ -15,6 +15,17 @@ export const trangThaiSanPham = pgEnum("trang_thai_san_pham", ["active", "discon
 export const nguonDuLieu = pgEnum("nguon_du_lieu", ["upload", "gdrive"]);
 
 /**
+ * MOI BANG PHAI .enableRLS() — ke ca bang them sau nay (tests/db/rls.test.ts gac).
+ *
+ * Data API cua Supabase mo moi bang cua schema public cho ai cam khoa publishable,
+ * va Supabase coi khoa do la cong khai duoc: cai chan duy nhat la RLS. Ung dung noi
+ * Postgres bang vai tro `postgres` (chu bang, vuot RLS) nen bat RLS KHONG kem policy
+ * nao la chan Data API ma ung dung van doc ghi binh thuong. Dung them policy cho
+ * anon/authenticated tru khi that su muon trinh duyet doc thang bang do.
+ * Phat hien 03/12/2026: 8 bang khong RLS, anon toan quyen — migration 0009.
+ */
+
+/**
  * VAI TRO — cai con nguoi doc. Du lieu, khong phai enum, vi cong ty con them
  * vai tro moi (GSNB, R&D, thuc tap sinh) ma khong ai muon doi phai deploy.
  *
@@ -41,7 +52,7 @@ export const vaiTro = pgTable("vai_tro", {
   heThong: boolean("he_thong").notNull().default(false),
   thuTu: integer("thu_tu").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [index("vai_tro_thu_tu_idx").on(t.thuTu, t.ma)]);
+}, (t) => [index("vai_tro_thu_tu_idx").on(t.thuTu, t.ma)]).enableRLS();
 
 /** Khoa chinh trung voi auth.users.id cua Supabase. */
 export const users = pgTable("users", {
@@ -69,7 +80,7 @@ export const users = pgTable("users", {
    * NULL: chua mo trang nao tu khi co cot nay.
    */
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
-}, (t) => [uniqueIndex("users_email_idx").on(t.email)]);
+}, (t) => [uniqueIndex("users_email_idx").on(t.email)]).enableRLS();
 
 export const brandSettings = pgTable("brand_settings", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -83,7 +94,7 @@ export const brandSettings = pgTable("brand_settings", {
   fontFamily: text("font_family").notNull().default("Be Vietnam Pro"),
   currency: text("currency").notNull().default("VND"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}).enableRLS();
 
 export const categories = pgTable("categories", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -93,7 +104,7 @@ export const categories = pgTable("categories", {
   path: text("path").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [index("categories_path_idx").on(t.path)]);
+}, (t) => [index("categories_path_idx").on(t.path)]).enableRLS();
 
 export const products = pgTable("products", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -116,7 +127,7 @@ export const products = pgTable("products", {
   uniqueIndex("products_sku_idx").on(t.sku),
   index("products_category_idx").on(t.categoryId),
   index("products_status_idx").on(t.status),
-]);
+]).enableRLS();
 
 export const productImages = pgTable("product_images", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -134,7 +145,7 @@ export const productImages = pgTable("product_images", {
 }, (t) => [
   index("product_images_product_idx").on(t.productId),
   index("product_images_hash_idx").on(t.contentHash),
-]);
+]).enableRLS();
 
 /**
  * Mot catalogue sale gui khach.
@@ -205,7 +216,7 @@ export const catalogues = pgTable("catalogues", {
 }, (t) => [
   uniqueIndex("catalogues_slug_idx").on(t.slug),
   index("catalogues_owner_idx").on(t.ownerId, t.createdAt),
-]);
+]).enableRLS();
 
 export const loaiGopY = pgEnum("loai_gop_y", ["hong", "y-kien"]);
 export const trangThaiGopY = pgEnum("trang_thai_gop_y", ["moi", "da-xu-ly"]);
@@ -247,4 +258,4 @@ export const gopY = pgTable("gop_y", {
    */
   anh: text("anh"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-}, (t) => [index("gop_y_trang_thai_idx").on(t.trangThai, t.createdAt)]);
+}, (t) => [index("gop_y_trang_thai_idx").on(t.trangThai, t.createdAt)]).enableRLS();
