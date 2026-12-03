@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { anhXaBangSanSang } from "@/modules/sheet/san-sang.mapper";
 import {
-  cacGiaTri, demThieuMa, docBoLocSanSang, dongLapSanSang, locSanSang, urlSanSang,
+  cacGiaTri, demThieuMa, docBoLocSanSang, dongLapSanSang, duongDanChiTietSanSang, locSanSang,
+  timMonSanSang, urlSanSang,
 } from "@/modules/sheet/san-sang.view";
 import { bangSanSang } from "./fixtures/bang-san-sang";
 
@@ -59,5 +60,63 @@ describe("urlSanSang", () => {
 
   it("gia tri null la bo tham so", () => {
     expect(urlSanSang({ q: "d9", xem: "san-sang" }, { q: null })).toBe("/admin/catalogue-sheet?xem=san-sang");
+  });
+});
+
+describe("timMonSanSang", () => {
+  // ds: dong 4 D90001/900001, 5 D90001/900002, 6 C90003/900003, 7 C90003/900004,
+  // 9 khong ma/900006 (dong 8 da ban, da bo).
+  const mon = (dongSheet: number, ma: string | null, sku: string | null) =>
+    ({ ...ds[0], dongSheet, ma, sku });
+
+  it("dong van dung mon: tra mon o dong do", () => {
+    expect(timMonSanSang(ds, 5, "D90001", "900002")).toBe(ds[1]);
+  });
+
+  it("tab vua lui dong: (ma, SKU) van tim ra dung mot mon o dong khac", () => {
+    // Dong 4 gio la mon khac; mon C90003/900003 van con, o dong 6.
+    expect(timMonSanSang(ds, 4, "C90003", "900003")).toBe(ds[2]);
+  });
+
+  it("khong con mon nao co (ma, SKU) do — da ban hay da xoa: null", () => {
+    expect(timMonSanSang(ds, 4, "D90001", "999999")).toBeNull();
+    expect(timMonSanSang(ds, 8, "P90005", "900005")).toBeNull();
+  });
+
+  it("hai mon trung (ma, SKU), dong da lech: null — khong doan", () => {
+    const trung = [mon(10, "X1", "1"), mon(11, "X1", "1")];
+    expect(timMonSanSang(trung, 12, "X1", "1")).toBeNull();
+  });
+
+  it("hai mon trung (ma, SKU), dong van dung: tra mon o dong do", () => {
+    const trung = [mon(10, "X1", "1"), mon(11, "X1", "1")];
+    expect(timMonSanSang(trung, 11, "X1", "1")).toBe(trung[1]);
+  });
+
+  it("mon khong ma: null va chuoi rong la mot", () => {
+    expect(ds[4].ma).toBeNull();
+    expect(timMonSanSang(ds, 9, "", "900006")).toBe(ds[4]);
+    expect(timMonSanSang(ds, 9, null, "900006")).toBe(ds[4]);
+  });
+
+  it("SKU cap nhan co xuong dong: \\r\\n tren sheet van khop \\n tu trinh duyet", () => {
+    const cap = [mon(10, "D90010", "108763,\r\n108764")];
+    expect(timMonSanSang(cap, 10, "D90010", "108763,\n108764")).toBe(cap[0]);
+  });
+});
+
+describe("duongDanChiTietSanSang", () => {
+  it("ma hoa ma va SKU — dau phay, xuong dong, chu co dau — doc lai dung tung chu", () => {
+    const url = duongDanChiTietSanSang(12, "Đ90001", "108763,\n108764");
+    expect(url.startsWith("/api/catalogue-sheet/san-sang/12?")).toBe(true);
+    const q = new URL(url, "http://x").searchParams;
+    expect(q.get("ma")).toBe("Đ90001");
+    expect(q.get("sku")).toBe("108763,\n108764");
+  });
+
+  it("null thanh chuoi rong", () => {
+    const q = new URL(duongDanChiTietSanSang(9, null, null), "http://x").searchParams;
+    expect(q.get("ma")).toBe("");
+    expect(q.get("sku")).toBe("");
   });
 });

@@ -7,6 +7,9 @@ import { khoaSanSang, type DongSanSang } from "./san-sang.mapper";
  *
  * Bo loc gon, nam tren URL: q (tim), loai, cl (chat lieu). Khong dung chung bo loc tab
  * Catalogue-OL: bo do gan chat voi cot MO, SO, loai xoan, canh bao ma tab nay khong co.
+ *
+ * Ngan chi tiet (client component) import tep nay de dung duongDanChiTietSanSang: o day
+ * chi import module thuan, khong bao gio import module chi chay o may chu.
  */
 
 export type BoLocSanSang = { q: string | null; loai: string | null; cl: string | null };
@@ -84,4 +87,46 @@ export function urlSanSang(
   for (const [k, v] of Object.entries(doi)) if (v) q.set(k, v);
   q.set("xem", "san-sang");
   return `/admin/catalogue-sheet?${q.toString()}`;
+}
+
+/** Ma / SKU so khop: null nhu chuoi rong; moi khoang trang (ke ca xuong dong) gop lam mot. */
+function cungChuoi(a: string | null, b: string | null): boolean {
+  const gon = (s: string | null) => (s ?? "").replace(/\s+/g, " ").trim();
+  return gon(a) === gon(b);
+}
+
+/**
+ * Mon ma ngan chi tiet can mo (03/12/2026). So dong KHONG phai khoa ben: tab bi sua lien
+ * tuc trong ngay (02/12/2026 hai dong gop mot, moi dong ben duoi lui len mot so). Nen dong
+ * bam gui kem Ma va SKU cua no:
+ *  - mon o dong `dong` co cung (Ma, SKU) -> mon do;
+ *  - khong thi tim moi mon co cung (Ma, SKU): DUNG MOT -> mon do;
+ *  - 0 hay nhieu hon mot -> null: khong doan, ngan bao "bang vua thay doi".
+ *
+ * Gop khoang trang khi so: SKU cap nhan co xuong dong, ma thuoc tinh HTML doi \r\n thanh \n.
+ */
+export function timMonSanSang(
+  ds: readonly DongSanSang[],
+  dong: number,
+  ma: string | null,
+  sku: string | null,
+): DongSanSang | null {
+  const khop = (d: DongSanSang) => cungChuoi(d.ma, ma) && cungChuoi(d.sku, sku);
+  const taiDong = ds.find((d) => d.dongSheet === dong);
+  if (taiDong && khop(taiDong)) return taiDong;
+  const cung = ds.filter(khop);
+  return cung.length === 1 ? cung[0] : null;
+}
+
+/**
+ * URL doc chi tiet mot mon cho ngan truot. Ma va SKU di tren query, da ma hoa: SKU cap
+ * nhan gop mot dong co dau phay va xuong dong. Tuyen doc lai bang searchParams.get().
+ */
+export function duongDanChiTietSanSang(
+  dong: number,
+  ma: string | null,
+  sku: string | null,
+): string {
+  const q = new URLSearchParams({ ma: ma ?? "", sku: sku ?? "" });
+  return `/api/catalogue-sheet/san-sang/${dong}?${q.toString()}`;
 }
