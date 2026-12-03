@@ -11,8 +11,9 @@ import { O_DU_LIEU, O_GON, O_SO, O_TIEU_DE, dinhDangGam } from "./o-bang";
  * con o tich theo MA: mon cung ma chung mot the gui khach (anh chot 02/12/2026), nen
  * chi dong DAU cua moi ma co o tich, cac dong sau ghi "Cung ma".
  *
- * Chua co ngan chi tiet khi bam dong (ngoai pham vi lan nay), nen dong khong mang
- * data-dong va khong co con tro bam.
+ * Bam mot dong mo ngan chi tiet (03/12/2026, NganChiTietSanSang boc o san-sang.tsx): dong
+ * mang data-dong kem data-ma va data-sku — so dong khong phai khoa ben, may chu kiem lai
+ * bang (Ma, SKU). Bam o tich hay link Drive thi khong mo ngan.
  *
  * KHONG co cot SKU (anh bao an 03/12/2026): sale chon va gui khach theo MA. O tim
  * van khop SKU — ai cam so SKU tu kho van tim ra dong cua no.
@@ -50,7 +51,13 @@ export function BangSanSang({ ds, t }: { ds: DongSanSang[]; t: BoChu }) {
           {ds.map((d) => {
             const khoa = khoaSanSang(d);
             return (
-              <tr key={d.dongSheet} className="bg-hp-card">
+              <tr
+                key={d.dongSheet}
+                data-dong={d.dongSheet}
+                data-ma={d.ma ?? ""}
+                data-sku={d.sku ?? ""}
+                className="cursor-pointer bg-hp-card transition-colors duration-150 hover:bg-hp-inset"
+              >
                 <td className={`${O_DU_LIEU} w-px`}>
                   {khoa === null ? (
                     // Quyet dinh 3b: khong ma thi khong gui khach duoc — noi ro cach sua.

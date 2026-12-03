@@ -53,7 +53,19 @@ describe("BangSanSang", () => {
   it("khong co cot SKU: sale gui khach theo ma (anh bao an 03/12/2026)", () => {
     const html = ve();
     expect(html).not.toContain(`>${t.catalogue_sheet.cot_sku}<`);
-    for (const sku of ["900001", "900002", "900003", "900004"]) expect(html).not.toContain(sku);
+    // SKU chi nam trong thuoc tinh data-sku cho ngan chi tiet, khong thanh o nao.
+    for (const sku of ["900001", "900002", "900003", "900004"]) {
+      expect(html).not.toContain(`>${sku}<`);
+    }
+  });
+
+  it("moi dong bam duoc: mang data-dong, data-ma, data-sku cho ngan chi tiet", () => {
+    const html = ve();
+    const LOP =
+      'class="cursor-pointer bg-hp-card transition-colors duration-150 hover:bg-hp-inset"';
+    expect(html).toContain(`<tr data-dong="4" data-ma="D90001" data-sku="900001" ${LOP}>`);
+    // Mon khong ma: data-ma rong — may chu coi rong va null la mot.
+    expect(html).toContain(`<tr data-dong="9" data-ma="" data-sku="900006" ${LOP}>`);
   });
 
   it("link Drive mo thu muc anh tho va anh da xu ly cho sale", () => {

@@ -8,12 +8,16 @@ import { PhanTrang } from "@/ui/phan-trang";
 import { BangSanSang } from "./bang-san-sang";
 import { ThanhLocSanSang } from "./bo-loc-san-sang";
 import { ChonMau } from "./chon-mau";
+import { NganChiTietSanSang } from "./ngan-chi-tiet-san-sang";
 
 /**
  * Man READY TO SHIP: mon co san cua tab "Catalogue - OL Ready to ship" (02/12/2026).
  *
  * Boc trong ChonMau nhu bang va luoi: gio chon dung chung, nen sale tich mon co san o
  * day, mau thuong o TABLE, roi tao MOT catalogue tron ca hai (quyet dinh 6).
+ *
+ * Bam mot dong mo ngan chi tiet + anh to (NganChiTietSanSang, 03/12/2026) — boc BEN TRONG
+ * ChonMau, cung thu tu voi bang tab Catalogue-OL.
  */
 export function ManSanSang({
   kq,
@@ -62,7 +66,9 @@ export function ManSanSang({
         <p className="text-sm text-hp-muted">{t.san_sang.khong_khop}</p>
       ) : (
         <ChonMau>
-          <BangSanSang ds={ds} t={t} />
+          <NganChiTietSanSang>
+            <BangSanSang ds={ds} t={t} />
+          </NganChiTietSanSang>
         </ChonMau>
       )}
 
