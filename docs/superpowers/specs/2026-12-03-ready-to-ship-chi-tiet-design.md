@@ -95,7 +95,8 @@ Esc, nền tối, nút Đóng, focus: y như ngăn bảng chính (cùng một m�
 
 **Chữ** (vi + en, `san_sang`): `chi_tiet_mon`, `dang_tai_chi_tiet`, `loi_tai_chi_tiet`,
 `bang_vua_doi`, `chua_co_thu_muc`, `thu_muc_rong`, `mo_anh_tho`, `mo_anh_da_xu_ly`,
-`thieu_ma_ngan`, `nhan_trong_luong`. Nhãn SKU/Loại/Chất liệu/Size/Ổ chủ dùng lại khoá có sẵn.
+`thieu_ma_ngan`. Nhãn SKU/Loại/Chất liệu/Size/Ổ chủ/Trọng lượng dùng lại khoá có sẵn
+(Trọng lượng: `san_sang.trong_luong`).
 
 ## Kiểm thử
 
