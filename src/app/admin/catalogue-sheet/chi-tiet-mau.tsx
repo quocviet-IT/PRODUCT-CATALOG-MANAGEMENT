@@ -17,7 +17,8 @@ function dinhDangGam(v: number | null): string | null {
   return v === null ? null : `${v.toFixed(2).replace(".", ",")} g`;
 }
 
-function ThongSo({ nhan, gia_tri, t }: { nhan: string; gia_tri: string | null; t: BoChu }) {
+/** Mot dong thong so cua ngan chi tiet. ChiTietSanSang (mon Ready to ship) dung lai. */
+export function ThongSo({ nhan, gia_tri, t }: { nhan: string; gia_tri: string | null; t: BoChu }) {
   return (
     <div className="border-b border-hp-rule py-3">
       <dt className="text-[11px] uppercase tracking-[0.14em] text-hp-muted">{nhan}</dt>

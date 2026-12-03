@@ -374,6 +374,16 @@ export const vi = {
     xoa_loc: "Xoá lọc",
     khong_khop: "Không có món nào khớp bộ lọc.",
     pham_vi: "Hiện {tu}–{den} trong {tong} món",
+    // Ngan chi tiet mon (03/12/2026) — chu NOI BO.
+    chi_tiet_mon: "Chi tiết món",
+    dang_tai_chi_tiet: "Đang tải chi tiết món",
+    loi_tai_chi_tiet: "Không tải được chi tiết món. Thử lại giúp em.",
+    bang_vua_doi: "Tab Ready to ship vừa thay đổi. Tải lại trang để mở đúng món.",
+    thieu_ma_ngan: "Thiếu mã",
+    mo_anh_tho: "Mở ảnh thô",
+    mo_anh_da_xu_ly: "Mở ảnh đã xử lý",
+    chua_co_thu_muc: "Món này chưa điền cột “Hình đã xử lý”.",
+    thu_muc_rong: "Thư mục “Hình đã xử lý” của món này chưa có ảnh.",
   },
   // Trang Huong dan: noi dung dai, nam o huong-dan.vi.ts.
   huong_dan: HUONG_DAN_VI,
