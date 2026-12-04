@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { dinhDangLuc, dinhDangNgay } from "@/lib/date";
+import { dinhDangLuc, dinhDangLucNgan, dinhDangNgay } from "@/lib/date";
 
 describe("dinhDangNgay", () => {
   it("dinh dang dd/mm/yyyy", () => {
@@ -34,5 +34,15 @@ describe("dinhDangLuc", () => {
 
   it("sang ngay hom sau khi qua 17:00 UTC", () => {
     expect(dinhDangLuc(new Date("2026-09-08T17:05:00.000Z"))).toBe("00:05 09/09/2026");
+  });
+});
+
+describe("dinhDangLucNgan", () => {
+  it("gio Viet Nam, khong nam: 07:32 UTC la 14:32 03/12", () => {
+    expect(dinhDangLucNgan(new Date("2026-12-03T07:32:00Z"))).toBe("14:32 03/12");
+  });
+
+  it("qua nua dem gio Viet Nam thi sang ngay sau, gio ghi 00 chu khong phai 24", () => {
+    expect(dinhDangLucNgan(new Date("2026-12-03T17:05:00Z"))).toBe("00:05 04/12");
   });
 });

@@ -30,3 +30,22 @@ export function dinhDangLuc(d: Date): string {
   const o = Object.fromEntries(p.map((x) => [x.type, x.value]));
   return `${o.hour}:${o.minute} ${o.day}/${o.month}/${o.year}`;
 }
+
+/**
+ * "14:32 03/12" — moc ngan cho nhan Da ban (04/12/2026): gio Viet Nam, khong nam.
+ *
+ * hourCycle "h23" chu khong phai hour12: false: vai ban Intl in nua dem thanh "24:05" khi
+ * chi dat hour12: false. Chuoi dinh dang san o may chu nen trinh duyet in y het.
+ */
+export function dinhDangLucNgan(d: Date): string {
+  const p = new Intl.DateTimeFormat("en-GB", {
+    timeZone: MUI_GIO_VN,
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(d);
+  const o = Object.fromEntries(p.map((x) => [x.type, x.value]));
+  return `${o.hour}:${o.minute} ${o.day}/${o.month}`;
+}
