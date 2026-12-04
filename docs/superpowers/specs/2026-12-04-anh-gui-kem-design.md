@@ -43,6 +43,8 @@ trong Dialpad, khỏi phải tự đi tìm ảnh. Ảnh đó cũng làm hình xe
 - `tenTepAnhGuiKem(slug)` → `hung-phat-<slug>.jpg`.
 - `duongDanAnhGuiKem(slug)` → `/catalogue/<slug>/anh-gui-kem.jpg` (đường tương đối; nút và hình
   xem trước dùng chung).
+- Hằng số `CANH_DAI_ANH_GUI_KEM = 1200` và `CHAT_LUONG_ANH_GUI_KEM = 82` cũng nằm ở đây: tệp
+  `route.ts` của Next 16 chỉ được export hàm HTTP và cấu hình tuyến.
 
 ### 2. Tuyến ảnh — `GET /catalogue/[slug]/anh-gui-kem.jpg`
 
@@ -50,8 +52,9 @@ trong Dialpad, khỏi phải tự đi tìm ảnh. Ảnh đó cũng làm hình xe
 `@/auth/guard`.
 
 1. Slug sai dạng → 404. Tìm catalogue đúng như trang khách: khớp nguyên slug, không thì tìm theo
-   mã cuối. Hai hàm `slugHopLe` và `timCatalogue` chuyển từ `page.tsx` sang
-   `src/modules/catalogue-share/tim-catalogue.ts` để trang và tuyến dùng chung một luật.
+   mã cuối. Hai hàm đang nằm riêng trong `page.tsx` chuyển ra để trang và tuyến dùng chung
+   một luật: `slugHopLe` (hàm thuần) sang `src/modules/catalogue-share/chia-se.model.ts`,
+   `timCatalogue` sang `src/modules/catalogue-share/tim-catalogue.service.ts`.
 2. Không thấy, đã khoá, đã hết hạn → **cùng một kiểu 404** (không nói lý do; cùng luật với trang
    khách, để không ai dò được link nào từng có thật).
 3. Catalogue không có ảnh nào → 404.
