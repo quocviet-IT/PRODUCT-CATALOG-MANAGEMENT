@@ -4,6 +4,11 @@ Ngày 04/12/2026. Nối tiếp `2026-12-04-anh-gui-kem-design.md` (bản 9065940
 JPEG `/catalogue/<slug>/anh-gui-kem.jpg` và hình xem trước (og:image) **giữ nguyên**; chỉ đổi
 cách nút đưa ảnh cho sale.
 
+> **Đã bỏ cùng ngày (04/12 chiều):** chạy thật thì khung chat của hệ thống sale dùng để gửi tin chỉ
+> nhận chữ — không dán được ảnh; sale đính kèm bằng nút đính kèm (chọn tệp). Bản f0332e1 đã được
+> hoàn tác, nút quay lại "Ảnh gửi kèm" tải tệp JPEG như `2026-12-04-anh-gui-kem-design.md`. Phần đo
+> clipboard và dung lượng PNG dưới đây giữ làm hồ sơ.
+
 ## Bối cảnh
 
 Bản 9065940: bấm nút "Ảnh gửi kèm" thì chép tin nhắn, và máy tính tải tệp JPEG về, còn màn hình

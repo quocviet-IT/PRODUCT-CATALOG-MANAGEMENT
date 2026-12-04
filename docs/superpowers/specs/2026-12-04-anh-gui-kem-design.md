@@ -2,9 +2,10 @@
 
 Ngày: 04/12/2026. Người duyệt: QV (duyệt trong buổi trao đổi 04/12/2026).
 
-> **Đã đổi cùng ngày:** nút không tải ảnh về nữa mà **chép ảnh vào clipboard** ("Chép ảnh", PNG
-> 640px) — xem `2026-12-04-chep-anh-gui-kem-design.md`. Phần tuyến ảnh JPEG và og:image dưới đây
-> vẫn đúng; phần hành vi nút (mục 4) đã được thay.
+> **04/12 chiều:** đã thử đổi nút sang **chép ảnh vào clipboard** ("Chép ảnh", bản f0332e1 — xem
+> `2026-12-04-chep-anh-gui-kem-design.md`) rồi **quay lại đúng thiết kế dưới đây** ngay trong ngày:
+> khung chat của hệ thống sale dùng để gửi tin chỉ nhận chữ, không dán được ảnh; sale đính kèm ảnh
+> bằng nút đính kèm (chọn tệp), nên cần tệp ảnh tải về.
 
 ## Mục tiêu
 
