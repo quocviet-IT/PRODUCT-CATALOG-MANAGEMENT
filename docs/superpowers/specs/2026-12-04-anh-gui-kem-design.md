@@ -2,6 +2,10 @@
 
 Ngày: 04/12/2026. Người duyệt: QV (duyệt trong buổi trao đổi 04/12/2026).
 
+> **Đã đổi cùng ngày:** nút không tải ảnh về nữa mà **chép ảnh vào clipboard** ("Chép ảnh", PNG
+> 640px) — xem `2026-12-04-chep-anh-gui-kem-design.md`. Phần tuyến ảnh JPEG và og:image dưới đây
+> vẫn đúng; phần hành vi nút (mục 4) đã được thay.
+
 ## Mục tiêu
 
 Tin SMS chỉ có link `hpcatalogue.app` bị nhà mạng Mỹ từ chối. Ngày 03/12 sale gửi thử link
