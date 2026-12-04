@@ -8,6 +8,9 @@ Mỗi dòng ở mục READY TO SHIP (`/admin/catalogue-sheet?xem=san-sang`) có 
 đơn món nào thì tích món đó; hệ thống lưu ai tích, lúc nào. Mỗi món chỉ được **hoàn tác (bỏ
 tích) 3 lần**. Mục đích: các sale nhìn vào là biết món đã có người bán, không chào trùng.
 
+> **04/12/2026:** bỏ giới hạn 3 lần — người tích bỏ tích bao nhiêu lần cũng được, sale khác vẫn
+> không bỏ được, admin vẫn bỏ được. Xem `2026-12-04-sold-bo-gioi-han-design.md`.
+
 ## Hiện trạng
 
 - Bảng `BangSanSang` (`bang-san-sang.tsx`, server component) đọc tab "Catalogue - OL Ready to
