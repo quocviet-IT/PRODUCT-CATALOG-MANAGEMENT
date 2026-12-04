@@ -51,4 +51,15 @@ describe("khoa Data API", () => {
       expect(r.quyen).not.toMatch(/\bauthenticated=/);
     }
   });
+
+  // Supabase canh bao "Extension in Public": ham cua extension nam o public thi Data API
+  // mo thanh RPC cho ai cam khoa publishable goi. 04/12/2026 pg_trgm con nam o public
+  // (31 ham) — migration 0011 doi no sang schema extensions.
+  it("tren DB: khong extension nao nam o schema public", async () => {
+    const rows = await sql<{ ten: string }[]>`
+      select extname as ten from pg_extension
+      where extnamespace = 'public'::regnamespace
+    `;
+    expect(rows.map((r) => r.ten)).toEqual([]);
+  });
 });
