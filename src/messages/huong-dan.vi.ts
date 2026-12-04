@@ -130,7 +130,7 @@ export const HUONG_DAN_VI = {
 
   lich_su_ban: {
     ten: "Xem ai đã bán và lịch sử Sold",
-    mo_ta: "Bấm vào một dòng ở mục Ready to ship để mở ngăn chi tiết bên phải. Mục Sold ở cuối ngăn cho biết món đã bán chưa, ai bán, lúc nào, và mọi lần tích hay bỏ tích trước đó.",
+    mo_ta: "Bấm vào một dòng ở mục Ready to ship để mở ngăn chi tiết bên phải. Mục Sold ở cuối ngăn cho biết món đã bán chưa, ai bán, lúc nào, và các lần tích, bỏ tích gần nhất.",
     chu: [
       "SKU của món. Sold đánh dấu theo SKU — từng chiếc, nên hai món cùng mã vẫn tính riêng.",
       "Trạng thái hiện tại: Đã bán kèm tên và giờ, hoặc Chưa bán.",

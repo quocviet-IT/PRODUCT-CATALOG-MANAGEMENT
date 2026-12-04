@@ -129,7 +129,7 @@ export const HUONG_DAN_EN: BoChu["huong_dan"] = {
 
   lich_su_ban: {
     ten: "See who sold it and the Sold history",
-    mo_ta: "Click a row in Ready to ship to open the detail panel on the right. The Sold section at the bottom shows whether the piece is sold, who sold it and when, and every earlier mark and undo.",
+    mo_ta: "Click a row in Ready to ship to open the detail panel on the right. The Sold section at the bottom shows whether the piece is sold, who sold it and when, and the latest marks and undos.",
     chu: [
       "The SKU of the piece. Sold is recorded per SKU — per individual piece, so two pieces with the same model code count separately.",
       "Current status: Sold with a name and time, or Not sold.",
