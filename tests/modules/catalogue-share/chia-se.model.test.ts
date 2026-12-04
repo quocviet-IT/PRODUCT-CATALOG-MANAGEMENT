@@ -12,6 +12,7 @@ import {
   maCuaSlug,
   phanTenCuaSlug,
   slugDoiTen,
+  slugHopLe,
   DAI_GIOI_THIEU,
   DAI_GIA_TRI_THONG_SO,
   DAI_NHAN_THONG_SO,
@@ -434,5 +435,23 @@ describe("cacTrongLuong — doc trong luong ca kieu cu", () => {
     expect(cacTrongLuong(null)).toEqual([]);
     expect(cacTrongLuong(undefined)).toEqual([]);
     expect(cacTrongLuong(["x", Number.NaN, 2])).toEqual([2]);
+  });
+});
+
+describe("slugHopLe", () => {
+  it("nhan ca slug doi moi (ten-ma) lan slug doi cu (12 ky tu lien)", () => {
+    expect(slugHopLe("day-chuyen-mau-ab12cd34")).toBe(true);
+    expect(slugHopLe("zxhpnhyrtpu3")).toBe(true);
+  });
+
+  it("tu choi duong dan bay: chu hoa, dau cach, dau cham, gach o dau/cuoi, gach doi, rong", () => {
+    for (const xau of ["Day-chuyen", "co khoang", "../bi-mat", "a.b", "-dau", "cuoi-", "a--b", ""]) {
+      expect(slugHopLe(xau)).toBe(false);
+    }
+  });
+
+  it("toi da 80 ky tu", () => {
+    expect(slugHopLe("a".repeat(80))).toBe(true);
+    expect(slugHopLe("a".repeat(81))).toBe(false);
   });
 });

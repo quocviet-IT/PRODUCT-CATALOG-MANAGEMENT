@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
-import { layTheoMa, layTheoSlug } from "@/modules/catalogue-share/chia-se.service";
-import { maCuaSlug } from "@/modules/catalogue-share/chia-se.model";
+import { slugHopLe } from "@/modules/catalogue-share/chia-se.model";
+import { timCatalogue } from "@/modules/catalogue-share/tim-catalogue.service";
 import { conMoDuoc } from "@/modules/catalogue-share/hieu-luc.model";
 import { boChu } from "@/messages";
 import { NguonNgonNgu } from "@/messages/dung-chu";
@@ -13,32 +13,6 @@ import {
 } from "./bo-cuc";
 import { LinkHetHieuLuc } from "./het-hieu-luc";
 import { Logo } from "@/app/thuong-hieu";
-
-/**
- * Dang duong dan hop le: cac cum chu-so noi bang dau gach.
- *
- * Chan o day de mot duong dan bay khong di toi tan cau lenh SQL. Nhan CA HAI
- * doi: slug cu (12 ky tu lien, vi du "zxhpnhyrtpu3") va slug moi
- * ("chi-lan-nhan-cuoi-k3m9x2p4") — link cu da nam trong may khach hang tuan,
- * khong bao gio duoc phep hong.
- *
- * Khong the trung "tao": moi slug moi deu ket thuc bang "-<8 ky tu>", va
- * Next.js uu tien doan tinh /catalogue/tao hon doan dong nay.
- */
-const DANG_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const DAI_SLUG_TOI_DA = 80;
-
-function slugHopLe(s: string): boolean {
-  return s.length <= DAI_SLUG_TOI_DA && DANG_SLUG.test(s);
-}
-
-/**
- * Khop nguyen duong dan truoc; khong khop thi tim theo MA o cuoi — link cu sau
- * khi sale doi ten link van phai mo duoc (xem layTheoMa).
- */
-async function timCatalogue(slug: string) {
-  return (await layTheoSlug(slug)) ?? (await layTheoMa(maCuaSlug(slug)));
-}
 
 export async function generateMetadata(
   { params }: { params: Promise<{ slug: string }> },

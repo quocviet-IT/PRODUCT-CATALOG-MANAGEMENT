@@ -314,6 +314,26 @@ export function maCuaSlug(slug: string): string {
   return i === -1 ? slug : slug.slice(i + 1);
 }
 
+/**
+ * Dang duong dan hop le: cac cum chu-so noi bang dau gach.
+ *
+ * Chan o day de mot duong dan bay khong di toi tan cau lenh SQL. Nhan CA HAI
+ * doi: slug cu (12 ky tu lien, vi du "zxhpnhyrtpu3") va slug moi
+ * ("chi-lan-nhan-cuoi-k3m9x2p4") — link cu da nam trong may khach hang tuan,
+ * khong bao gio duoc phep hong.
+ *
+ * Khong the trung "tao": moi slug moi deu ket thuc bang "-<8 ky tu>", va
+ * Next.js uu tien doan tinh /catalogue/tao hon doan dong nay.
+ *
+ * Trang khach va tuyen anh gui kem dung CHUNG ham nay (chuyen tu page.tsx 04/12/2026).
+ */
+const DANG_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DAI_SLUG_TOI_DA = 80;
+
+export function slugHopLe(s: string): boolean {
+  return s.length <= DAI_SLUG_TOI_DA && DANG_SLUG.test(s);
+}
+
 /** Phan ten doc duoc cua duong dan, de dien san vao o doi ten. Slug doi cu: rong. */
 export function phanTenCuaSlug(slug: string): string {
   const i = slug.lastIndexOf("-");
