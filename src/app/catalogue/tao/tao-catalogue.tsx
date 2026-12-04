@@ -12,7 +12,7 @@ import {
 } from "@/modules/catalogue-share/chia-se.model";
 import { SO_NGAY_SONG } from "@/modules/catalogue-share/hieu-luc.model";
 import { DoiTenLink } from "@/app/admin/catalogue/doi-ten-link";
-import { NutAnhGuiKem, NutChepTinNhan } from "@/app/admin/catalogue/nut-chep";
+import { NutChepAnh, NutChepTinNhan } from "@/app/admin/catalogue/nut-chep";
 import { duongDanCatalogue } from "@/modules/catalogue-share/duong-dan.model";
 import { useGocLink } from "@/ui/goc-link";
 import { XemTruocLink } from "./xem-truoc-link";
@@ -530,7 +530,7 @@ function DaXong({
           {daChep ? t.chia_se.da_chep : t.chia_se.chep_link}
         </button>
         <NutChepTinNhan slug={slug} />
-        <NutAnhGuiKem slug={slug} coAnh={coAnh} />
+        <NutChepAnh slug={slug} coAnh={coAnh} />
         <a href={`/catalogue/${slug}`} target="_blank" rel="noreferrer" className={NUT_PHU}>
           <ExternalLink {...ICON} />
           {t.chia_se.mo_thu}

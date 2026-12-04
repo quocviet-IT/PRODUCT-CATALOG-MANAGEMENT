@@ -22,6 +22,16 @@ export const CANH_DAI_ANH_GUI_KEM = 1200;
 export const CHAT_LUONG_ANH_GUI_KEM = 82;
 
 /**
+ * Canh dai (px) cua anh khi nut "Chep anh" chep vao clipboard (04/12/2026).
+ *
+ * Clipboard cua trinh duyet chi nhan PNG (Chromium tu choi image/jpeg khi ghi), ma PNG nang
+ * gap nhieu lan JPEG. Do 31 anh gui kem that: canh dai 640 thi lon nhat 788 KB, khong anh
+ * nao tren 1 MB; 800 thi 3/31 tren 1 MB; 1200 thi 14/31. MMS o My an toan khi anh duoi
+ * khoang 1 MB.
+ */
+export const CANH_DAI_ANH_CHEP = 640;
+
+/**
  * fileId anh chinh cua mau DAU TIEN co anh, theo dung thu tu trinh bay.
  *
  * Anh chinh la anh[0]: thu tu anh do sale xep luc tao va dong bang trong noi_dung, nen
