@@ -4,6 +4,7 @@ import { khoaSanSang, type DongSanSang } from "@/modules/sheet/san-sang.mapper";
 import { dongLapSanSang } from "@/modules/sheet/san-sang.view";
 import { AnhTai } from "@/ui/anh-tai";
 import { OTich } from "./chon-mau";
+import { NutBan } from "./nut-ban";
 import { O_DU_LIEU, O_GON, O_SO, O_TIEU_DE, dinhDangGam } from "./o-bang";
 
 /**
@@ -17,6 +18,10 @@ import { O_DU_LIEU, O_GON, O_SO, O_TIEU_DE, dinhDangGam } from "./o-bang";
  *
  * KHONG co cot SKU (anh bao an 03/12/2026): sale chon va gui khach theo MA. O tim
  * van khop SKU — ai cam so SKU tu kho van tim ra dong cua no.
+ *
+ * Cot Sold ngay sau cot Ma (04/12/2026): o client NutBan, can DauBanProvider boc ngoai
+ * (san-sang.tsx). Dong da ban to nen nhat bang has-[[data-da-ban]] — bang van la server
+ * component.
  */
 
 const NHAN_NHO = "text-[10px] uppercase tracking-[0.14em] text-hp-muted";
@@ -38,6 +43,7 @@ export function BangSanSang({ ds, t }: { ds: DongSanSang[]; t: BoChu }) {
             <th className={O_TIEU_DE} aria-label={t.chia_se.tao_catalogue} />
             <th className={O_TIEU_DE}>{t.catalogue_sheet.cot_anh}</th>
             <th className={O_TIEU_DE}>{t.san_sang.cot_ma}</th>
+            <th className={O_TIEU_DE}>{t.san_sang.cot_sold}</th>
             <th className={O_TIEU_DE}>{t.san_sang.cot_loai}</th>
             <th className={O_TIEU_DE}>{t.catalogue_sheet.cot_chat_lieu}</th>
             <th className={O_TIEU_DE}>{t.catalogue_sheet.cot_size}</th>
@@ -56,7 +62,7 @@ export function BangSanSang({ ds, t }: { ds: DongSanSang[]; t: BoChu }) {
                 data-dong={d.dongSheet}
                 data-ma={d.ma ?? ""}
                 data-sku={d.sku ?? ""}
-                className="cursor-pointer bg-hp-card transition-colors duration-150 hover:bg-hp-inset"
+                className="cursor-pointer bg-hp-card transition-colors duration-150 hover:bg-hp-inset has-[[data-da-ban]]:bg-hp-inset/60"
               >
                 <td className={`${O_DU_LIEU} w-px`}>
                   {khoa === null ? (
@@ -90,6 +96,9 @@ export function BangSanSang({ ds, t }: { ds: DongSanSang[]; t: BoChu }) {
                   </div>
                 </td>
                 <td className={`${O_GON} text-hp-ink`}>{chu(d.ma)}</td>
+                <td className={O_DU_LIEU}>
+                  <NutBan sku={d.sku} ma={d.ma} />
+                </td>
                 <td className={O_GON}>{chu(d.loai)}</td>
                 <td className={O_GON}>{chu(d.chatLieu)}</td>
                 <td className={O_GON}>{chu(d.size)}</td>

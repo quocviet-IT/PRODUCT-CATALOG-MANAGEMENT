@@ -1,8 +1,10 @@
 import { FolderOpen, Images } from "lucide-react";
 import type { BoChu } from "@/messages";
 import type { AnhTrongThuMuc } from "@/modules/sheet/drive.client";
+import type { DauBanXem, MucLichSuBan } from "@/modules/san-sang-ban/ban.model";
 import type { DongSanSang } from "@/modules/sheet/san-sang.mapper";
 import { ThongSo } from "./chi-tiet-mau";
+import { MucSold } from "./lich-su-ban";
 import { dinhDangGam } from "./o-bang";
 import { ThuVienAnh } from "./thu-vien-anh";
 
@@ -30,6 +32,8 @@ export function ChiTietSanSang({
   anh,
   loiAnh,
   khiBamAnh,
+  ban,
+  loiBan,
   t,
 }: {
   d: DongSanSang;
@@ -37,6 +41,9 @@ export function ChiTietSanSang({
   loiAnh: boolean;
   /** Co ham nay thi anh bam duoc de phong to; khong co thi anh chi de xem. */
   khiBamAnh?: (a: AnhTrongThuMuc) => void;
+  /** Muc Sold (04/12/2026). Khong truyen = khong hien muc. */
+  ban?: { dau: DauBanXem; lichSu: readonly MucLichSuBan[] } | null;
+  loiBan?: boolean;
   t: BoChu;
 }) {
   const lienKet = ([
@@ -74,6 +81,8 @@ export function ChiTietSanSang({
           ))}
         </div>
       )}
+
+      <MucSold ban={ban ?? null} loiBan={loiBan ?? false} t={t} />
 
       <ThuVienAnh
         t={t}

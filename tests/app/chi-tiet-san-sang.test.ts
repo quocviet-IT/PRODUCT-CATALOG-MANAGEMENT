@@ -120,4 +120,31 @@ describe("ChiTietSanSang", () => {
       `aria-label="${t.catalogue_sheet.phong_to.replace("{ten}", "D90001 (1).jpg")}"`,
     );
   });
+
+  it("muc Sold nam sau thong so, truoc thu vien anh; khong truyen thi khong hien", () => {
+    const co = renderToStaticMarkup(
+      createElement(ChiTietSanSang, {
+        d: D4,
+        t,
+        anh: [],
+        loiAnh: false,
+        ban: {
+          dau: {
+            sku: "900001",
+            daBan: true,
+            ten: "Lan",
+            lucHienThi: "14:32 03/12",
+            conLai: 3,
+            boTich: "khong",
+          },
+          lichSu: [],
+        },
+        loiBan: false,
+      }),
+    );
+    const iSold = co.indexOf(`>${t.san_sang.muc_sold}</h3>`);
+    expect(iSold).toBeGreaterThan(co.indexOf("</dl>"));
+    expect(iSold).toBeLessThan(co.indexOf(t.san_sang.thu_muc_rong));
+    expect(ve(D4)).not.toContain(`>${t.san_sang.muc_sold}</h3>`);
+  });
 });

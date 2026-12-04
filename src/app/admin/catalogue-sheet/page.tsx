@@ -7,6 +7,9 @@ import {
   type DanhSachSanSang,
 } from "@/modules/sheet/catalogue.service";
 import { docTrangThai } from "@/modules/sheet/dong-bo";
+import { getSessionUser } from "@/auth/guard";
+import { xemDauBan, type DauBanXem } from "@/modules/san-sang-ban/ban.model";
+import { layTrangThaiBan } from "@/modules/san-sang-ban/ban.service";
 import { dinhDangLuc } from "@/lib/date";
 import {
   catTrang,
@@ -250,13 +253,32 @@ export default async function TrangCatalogueSheet({
     } catch (loi) {
       console.error("[catalogue-sheet] loi doc tab Ready to ship:", loi);
     }
+    // Dau da ban (nut Sold, 04/12/2026): doc SAU tab, tuan tu (pool max: 1). Hong thi
+    // dauBan = null — bang van hien, nut Sold khoa kem dong bao loi.
+    const toi = await getSessionUser();
+    let dauBan: DauBanXem[] | null = null;
+    if (kq !== null && toi !== null) {
+      try {
+        dauBan = (await layTrangThaiBan()).map((tt) => xemDauBan(tt, toi));
+      } catch (loi) {
+        console.error("[catalogue-sheet] loi doc dau da ban:", loi);
+      }
+    }
     return (
       <>
         <TieuDe t={t} moTa={kq === null ? null : moTaNguonSanSang(kq, t)} />
         <ThanhKieuXem sp={sp} kieuXem={kieuXem} t={t} />
         {kq === null
           ? <p className="text-sm text-hp-pink-strong">{t.san_sang.loi_doc}</p>
-          : <ManSanSang kq={kq} sp={sp} t={t} />}
+          : (
+            <ManSanSang
+              kq={kq}
+              sp={sp}
+              t={t}
+              dauBan={dauBan}
+              laAdmin={toi?.mucQuyen === "admin"}
+            />
+          )}
       </>
     );
   }

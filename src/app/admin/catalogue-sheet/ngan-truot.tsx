@@ -102,6 +102,9 @@ export function NganTruot<T>({
     // O tich chon mau nam ngay trong dong: bam vao no la y dinh "chon mau nay",
     // khong phai "mo chi tiet". Thieu dong nay thi moi lan tich la ngan bat ra.
     if (dich.closest("[data-chon]")) return;
+    // Nut trong dong (Sold, Bo tich — 04/12/2026) la mot hanh dong rieng, khong phai
+    // "mo chi tiet".
+    if (dich.closest("button")) return;
     const o = dich.closest<HTMLElement>("[data-dong]");
     if (!o) return;
     e.preventDefault();

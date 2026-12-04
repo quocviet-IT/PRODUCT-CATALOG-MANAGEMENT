@@ -1,4 +1,5 @@
 import type { BoChu } from "@/messages";
+import type { DauBanXem } from "@/modules/san-sang-ban/ban.model";
 import type { DanhSachSanSang } from "@/modules/sheet/catalogue.service";
 import { catTrang, docTrang } from "@/modules/sheet/catalogue.view";
 import {
@@ -8,6 +9,7 @@ import { PhanTrang } from "@/ui/phan-trang";
 import { BangSanSang } from "./bang-san-sang";
 import { ThanhLocSanSang } from "./bo-loc-san-sang";
 import { ChonMau } from "./chon-mau";
+import { DauBanProvider, ThongBaoDocSold } from "./dau-ban";
 import { NganChiTietSanSang } from "./ngan-chi-tiet-san-sang";
 
 /**
@@ -18,15 +20,22 @@ import { NganChiTietSanSang } from "./ngan-chi-tiet-san-sang";
  *
  * Bam mot dong mo ngan chi tiet + anh to (NganChiTietSanSang, 03/12/2026) — boc BEN TRONG
  * ChonMau, cung thu tu voi bang tab Catalogue-OL.
+ *
+ * Nut Sold (04/12/2026): DauBanProvider boc ngoai ChonMau, giu dau da ban cua moi SKU.
  */
 export function ManSanSang({
   kq,
   sp,
   t,
+  dauBan,
+  laAdmin,
 }: {
   kq: DanhSachSanSang;
   sp: Record<string, string | undefined>;
   t: BoChu;
+  /** Dau da ban cho nguoi dang xem; null = may chu doc hong (nut Sold khoa). */
+  dauBan: DauBanXem[] | null;
+  laAdmin: boolean;
 }) {
   if (!kq.coTep) {
     // Dong tieu de da noi "Chua dong bo"; o day noi khi nao danh sach se hien.
@@ -65,11 +74,14 @@ export function ManSanSang({
       {ds.length === 0 ? (
         <p className="text-sm text-hp-muted">{t.san_sang.khong_khop}</p>
       ) : (
-        <ChonMau>
-          <NganChiTietSanSang>
-            <BangSanSang ds={ds} t={t} />
-          </NganChiTietSanSang>
-        </ChonMau>
+        <DauBanProvider dauDau={dauBan} laAdmin={laAdmin}>
+          <ThongBaoDocSold />
+          <ChonMau>
+            <NganChiTietSanSang>
+              <BangSanSang ds={ds} t={t} />
+            </NganChiTietSanSang>
+          </ChonMau>
+        </DauBanProvider>
       )}
 
       {daLoc.length > 0 && (

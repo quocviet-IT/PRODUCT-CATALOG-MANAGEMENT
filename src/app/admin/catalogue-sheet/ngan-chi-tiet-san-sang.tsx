@@ -32,6 +32,8 @@ export function NganChiTietSanSang({ children }: { children: ReactNode }) {
           anh={dl.anh}
           loiAnh={dl.loiAnh}
           khiBamAnh={khiBamAnh}
+          ban={dl.ban}
+          loiBan={dl.loiBan}
         />
       )}
       anhCua={(dl) => dl.anh}
