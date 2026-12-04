@@ -3,6 +3,13 @@ import { layAnhCuaMau, layDanhSachSanSang } from "@/modules/sheet/catalogue.serv
 import type { AnhTrongThuMuc } from "@/modules/sheet/drive.client";
 import type { DongSanSang } from "@/modules/sheet/san-sang.mapper";
 import { timMonSanSang } from "@/modules/sheet/san-sang.view";
+import {
+  dauBanTrong,
+  xemDauBan,
+  type DauBanXem,
+  type MucLichSuBan,
+} from "@/modules/san-sang-ban/ban.model";
+import { layLichSuBan, layMotTrangThaiBan } from "@/modules/san-sang-ban/ban.service";
 
 /**
  * Chi tiet mot mon Ready to ship cho ngan truot (03/12/2026).
@@ -20,6 +27,13 @@ export type DuLieuChiTietSanSang = {
   anh: AnhTrongThuMuc[];
   /** True khi doc thu muc anh that bai — khac han voi thu muc rong. */
   loiAnh: boolean;
+  /**
+   * Muc Sold trong ngan (04/12/2026): dau hien tai + lich su moi nhat truoc. null khi mon
+   * khong co SKU, hoac khi doc hong (loiBan).
+   */
+  ban: { dau: DauBanXem; lichSu: MucLichSuBan[] } | null;
+  /** True khi doc dau da ban / lich su that bai — khac voi mon khong co SKU. */
+  loiBan: boolean;
 };
 
 const KHONG_DEM = { "Cache-Control": "private, no-store" };
@@ -65,6 +79,20 @@ export async function GET(
     }
   }
 
-  const body: DuLieuChiTietSanSang = { mon, anh, loiAnh };
+  // Muc Sold hong cung khong duoc lam hong thong so va anh. Doc tuan tu (pool max: 1).
+  let ban: DuLieuChiTietSanSang["ban"] = null;
+  let loiBan = false;
+  if (mon.sku !== null) {
+    try {
+      const tt = await layMotTrangThaiBan(mon.sku);
+      const lichSu = await layLichSuBan(mon.sku);
+      ban = { dau: tt === null ? dauBanTrong(mon.sku) : xemDauBan(tt, user), lichSu };
+    } catch (loi) {
+      loiBan = true;
+      console.error("[catalogue-sheet] loi doc da ban o api chi tiet:", loi);
+    }
+  }
+
+  const body: DuLieuChiTietSanSang = { mon, anh, loiAnh, ban, loiBan };
   return Response.json(body, { headers: KHONG_DEM });
 }

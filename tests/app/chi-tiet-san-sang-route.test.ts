@@ -12,8 +12,11 @@ import { TM_XU_LY_A, bangSanSang } from "../modules/sheet/fixtures/bang-san-sang
 const getSessionUser = vi.fn();
 const layDanhSachSanSang = vi.fn();
 const layAnhCuaMau = vi.fn();
+const layMotTrangThaiBan = vi.fn();
+const layLichSuBan = vi.fn();
 vi.mock("@/auth/guard", () => ({ getSessionUser }));
 vi.mock("@/modules/sheet/catalogue.service", () => ({ layDanhSachSanSang, layAnhCuaMau }));
+vi.mock("@/modules/san-sang-ban/ban.service", () => ({ layMotTrangThaiBan, layLichSuBan }));
 
 const { GET } = await import("@/app/api/catalogue-sheet/san-sang/[dong]/route");
 
@@ -22,6 +25,7 @@ const ANH = [
   { fileId: "anh-gia-1", ten: "D90001 (1).jpg" },
   { fileId: "anh-gia-2", ten: "D90001 (2).jpg" },
 ];
+const LAN_ID = "00000000-0000-4000-8000-00000000a001";
 
 function goi(dong: string, ma: string | null, sku: string | null) {
   const q = new URLSearchParams({ ma: ma ?? "", sku: sku ?? "" });
@@ -31,9 +35,11 @@ function goi(dong: string, ma: string | null, sku: string | null) {
 }
 
 beforeEach(() => {
-  getSessionUser.mockReset().mockResolvedValue({ isActive: true, mucQuyen: "sale" });
+  getSessionUser.mockReset().mockResolvedValue({ id: LAN_ID, isActive: true, mucQuyen: "sale" });
   layDanhSachSanSang.mockReset().mockResolvedValue({ ds, luc: null, coTep: true });
   layAnhCuaMau.mockReset().mockResolvedValue(ANH);
+  layMotTrangThaiBan.mockReset().mockResolvedValue(null);
+  layLichSuBan.mockReset().mockResolvedValue([]);
 });
 
 describe("GET /api/catalogue-sheet/san-sang/[dong]", () => {
@@ -116,5 +122,71 @@ describe("GET /api/catalogue-sheet/san-sang/[dong]", () => {
     });
     expect(res.status).toBe(200);
     expect(((await res.json()) as DuLieuChiTietSanSang).mon.sku).toBe("108763,\n108764");
+  });
+
+  it("muc Sold, mon chua ai tich: dau trong, lich su rong", async () => {
+    const body = (await (await goi("4", "D90001", "900001")).json()) as DuLieuChiTietSanSang;
+    expect(body.ban).toEqual({
+      dau: { sku: "900001", daBan: false, ten: "", lucHienThi: null, conLai: 3, boTich: "khong" },
+      lichSu: [],
+    });
+    expect(body.loiBan).toBe(false);
+    expect(layMotTrangThaiBan).toHaveBeenCalledWith("900001");
+    expect(layLichSuBan).toHaveBeenCalledWith("900001");
+  });
+
+  it("muc Sold, mon da ban: dau theo nguoi xem kem lich su", async () => {
+    layMotTrangThaiBan.mockResolvedValue({
+      sku: "900001",
+      daBan: true,
+      nguoiBanId: LAN_ID,
+      nguoiBanTen: "Lan",
+      banLuc: new Date("2026-12-03T07:32:00Z"),
+      soLanHoanTac: 0,
+    });
+    const LICH_SU = [
+      { hanhDong: "tich", ten: "Lan", laAdmin: false, lanHoanTac: null, lucHienThi: "14:32 03/12" },
+    ];
+    layLichSuBan.mockResolvedValue(LICH_SU);
+    const body = (await (await goi("4", "D90001", "900001")).json()) as DuLieuChiTietSanSang;
+    expect(body.ban).toEqual({
+      dau: {
+        sku: "900001",
+        daBan: true,
+        ten: "Lan",
+        lucHienThi: "14:32 03/12",
+        conLai: 3,
+        boTich: "duoc",
+      },
+      lichSu: LICH_SU,
+    });
+  });
+
+  it("doc muc Sold hong: ban null, loiBan; thong so va anh van du", async () => {
+    const im = vi.spyOn(console, "error").mockImplementation(() => {});
+    layLichSuBan.mockRejectedValue(new Error("mat ket noi"));
+    const res = await goi("4", "D90001", "900001");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as DuLieuChiTietSanSang;
+    expect(body.ban).toBeNull();
+    expect(body.loiBan).toBe(true);
+    expect(body.mon.ma).toBe("D90001");
+    expect(body.anh).toEqual(ANH);
+    im.mockRestore();
+  });
+
+  it("mon khong co SKU: ban null, khong loi, khong doc DB", async () => {
+    const khongSku = { ...ds[0], dongSheet: 20, sku: null };
+    layDanhSachSanSang.mockResolvedValue({ ds: [...ds, khongSku], luc: null, coTep: true });
+    const res = await GET(new Request(`http://x${duongDanChiTietSanSang(20, "D90001", null)}`), {
+      params: Promise.resolve({ dong: "20" }),
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as DuLieuChiTietSanSang;
+    expect(body.mon.dongSheet).toBe(20);
+    expect(body.ban).toBeNull();
+    expect(body.loiBan).toBe(false);
+    expect(layMotTrangThaiBan).not.toHaveBeenCalled();
+    expect(layLichSuBan).not.toHaveBeenCalled();
   });
 });
