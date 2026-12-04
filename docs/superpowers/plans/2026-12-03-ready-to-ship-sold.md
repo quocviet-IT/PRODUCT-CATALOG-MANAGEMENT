@@ -1761,7 +1761,8 @@ describe("NutBan", () => {
     const html = ve();
     expect(html).toContain(`>${c.nut_sold}</button>`);
     expect(html).not.toContain("data-da-ban");
-    expect(html).not.toContain("disabled");
+    // Thuoc tinh, khong phai chu "disabled": lop Tailwind `disabled:` luon co trong markup.
+    expect(html).not.toContain('disabled=""');
   });
 
   it("da ban, nguoi xem la nguoi tich con luot: nhan, ten · gio, nut Bo tich (con 2)", () => {
