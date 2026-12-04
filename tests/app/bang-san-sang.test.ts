@@ -104,7 +104,6 @@ describe("BangSanSang", () => {
         daBan: true,
         ten: "Lan",
         lucHienThi: "14:32 03/12",
-        conLai: 3,
         boTich: "khong",
       },
     ]);

@@ -3,11 +3,7 @@
 import { useState, useTransition } from "react";
 import type { BoChu } from "@/messages";
 import { useChu } from "@/messages/dung-chu";
-import {
-  SO_LAN_HOAN_TAC_TOI_DA,
-  type DauBanXem,
-  type LyDoBan,
-} from "@/modules/san-sang-ban/ban.model";
+import type { DauBanXem, LyDoBan } from "@/modules/san-sang-ban/ban.model";
 import { useDauBan } from "./dau-ban";
 
 /**
@@ -49,13 +45,10 @@ export function cauXacNhan(
   const c = t.san_sang;
   if (loai === "tich") {
     if (laAdmin) return c.xac_nhan_tich_admin.replace("{mon}", mon);
-    if (dau.conLai === 0) return c.xac_nhan_tich_cuoi.replace("{mon}", mon);
-    return c.xac_nhan_tich.replace("{mon}", mon).replace("{n}", String(dau.conLai));
+    return c.xac_nhan_tich.replace("{mon}", mon);
   }
   if (dau.boTich === "duoc_admin") return c.xac_nhan_bo_tich_admin.replace("{mon}", mon);
-  return c.xac_nhan_bo_tich
-    .replace("{mon}", mon)
-    .replace("{n}", String(Math.max(0, dau.conLai - 1)));
+  return c.xac_nhan_bo_tich.replace("{mon}", mon);
 }
 
 /**
@@ -75,8 +68,6 @@ export function chuLyDo(lyDo: LyDoBan, dau: DauBanXem | null, t: BoChu): string 
       return c.loi_khong_con;
     case "sku_trung":
       return c.loi_sku_trung;
-    case "het_luot":
-      return c.loi_het_luot.replace("{n}", String(SO_LAN_HOAN_TAC_TOI_DA));
     case "khong_phai_nguoi_tich":
       return c.loi_khong_phai_nguoi_tich.replace("{ten}", dau?.ten ?? "");
     case "sku_sai":
@@ -112,11 +103,6 @@ export function NutBan({ sku, ma }: { sku: string | null; ma: string | null }) {
     });
   }
 
-  const viSaoKhongBo =
-    dau.conLai === 0
-      ? t.san_sang.loi_het_luot.replace("{n}", String(SO_LAN_HOAN_TAC_TOI_DA))
-      : t.san_sang.chi_nguoi_tich;
-
   return (
     <div className="flex min-w-[6rem] flex-col items-start gap-1.5 sm:min-w-[7.5rem]">
       {dau.daBan ? (
@@ -129,17 +115,13 @@ export function NutBan({ sku, ma }: { sku: string | null; ma: string | null }) {
           </span>
           <span
             className="text-xs text-hp-body sm:whitespace-nowrap"
-            title={dau.boTich === "khong" ? viSaoKhongBo : undefined}
+            title={dau.boTich === "khong" ? t.san_sang.chi_nguoi_tich : undefined}
           >
             {`${dau.ten} · ${dau.lucHienThi ?? ""}`}
           </span>
           {dau.boTich !== "khong" && (
             <button type="button" onClick={() => bam("boTich")} disabled={khoa} className={NUT_BO_TICH}>
-              {dangGui
-                ? t.san_sang.dang_luu
-                : dau.boTich === "duoc_admin"
-                  ? t.san_sang.bo_tich
-                  : t.san_sang.bo_tich_con.replace("{n}", String(dau.conLai))}
+              {dangGui ? t.san_sang.dang_luu : t.san_sang.bo_tich}
             </button>
           )}
         </>

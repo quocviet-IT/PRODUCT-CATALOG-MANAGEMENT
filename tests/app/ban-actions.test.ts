@@ -96,7 +96,6 @@ describe("tichDaBanAction", () => {
         daBan: true,
         ten: "Lan",
         lucHienThi: "14:32 03/12",
-        conLai: 3,
         boTich: "duoc",
       },
     });
@@ -116,7 +115,6 @@ describe("tichDaBanAction", () => {
         daBan: true,
         ten: "Mai",
         lucHienThi: "14:32 03/12",
-        conLai: 3,
         boTich: "khong",
       },
     });
@@ -158,7 +156,7 @@ describe("boTichDaBanAction", () => {
     expect(boTichDaBan).toHaveBeenCalledWith({ sku: "123456", nguoi: NGUOI_GHI });
     expect(kq).toEqual({
       ok: true,
-      dau: { sku: "123456", daBan: false, ten: "", lucHienThi: null, conLai: 2, boTich: "khong" },
+      dau: { sku: "123456", daBan: false, ten: "", lucHienThi: null, boTich: "khong" },
     });
   });
 
@@ -167,20 +165,20 @@ describe("boTichDaBanAction", () => {
     expect(await boTichDaBanAction("900002")).toEqual({
       ok: false,
       lyDo: "chua_ban",
-      dau: { sku: "900002", daBan: false, ten: "", lucHienThi: null, conLai: 3, boTich: "khong" },
+      dau: { sku: "900002", daBan: false, ten: "", lucHienThi: null, boTich: "khong" },
     });
   });
 
-  it("het luot: het_luot, dau van da ban, het lan con lai", async () => {
+  it("sale khac bo tich: khong_phai_nguoi_tich, dau van da ban kem ten nguoi tich", async () => {
     boTichDaBan.mockResolvedValue({
       ok: false,
-      lyDo: "het_luot",
-      trangThai: tt({ soLanHoanTac: 3 }),
+      lyDo: "khong_phai_nguoi_tich",
+      trangThai: tt({ nguoiBanId: MAI_ID, nguoiBanTen: "Mai", soLanHoanTac: 7 }),
     });
     expect(await boTichDaBanAction("900001")).toMatchObject({
       ok: false,
-      lyDo: "het_luot",
-      dau: { daBan: true, conLai: 0, boTich: "khong" },
+      lyDo: "khong_phai_nguoi_tich",
+      dau: { daBan: true, ten: "Mai", boTich: "khong" },
     });
   });
 

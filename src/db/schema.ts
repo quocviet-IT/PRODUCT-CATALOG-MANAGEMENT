@@ -288,7 +288,7 @@ export const sanSangDaBan = pgTable("san_sang_da_ban", {
   nguoiBanTen: text("nguoi_ban_ten").notNull().default(""),
   nguoiBanEmail: text("nguoi_ban_email").notNull().default(""),
   banLuc: timestamp("ban_luc", { withTimezone: true }),
-  /** So lan bo tich KHONG phai admin, 0..3 — dem chung moi nguoi. */
+  /** So lan bo tich KHONG phai admin, dem chung moi nguoi — chi de tra cuu, khong con gioi han (04/12/2026). */
   soLanHoanTac: integer("so_lan_hoan_tac").notNull().default(0),
   capNhatLuc: timestamp("cap_nhat_luc", { withTimezone: true }).notNull().defaultNow(),
 }).enableRLS();
@@ -303,9 +303,9 @@ export const sanSangNhatKyBan = pgTable("san_sang_nhat_ky_ban", {
   nguoiId: uuid("nguoi_id").references(() => users.id, { onDelete: "set null" }),
   nguoiTen: text("nguoi_ten").notNull().default(""),
   nguoiEmail: text("nguoi_email").notNull().default(""),
-  /** Bo tich bang quyen admin — khong tinh vao 3 luot. */
+  /** Bo tich bang quyen admin — khong tinh vao so_lan_hoan_tac. */
   laAdmin: boolean("la_admin").notNull().default(false),
-  /** Lan bo tich thu may (1..3); NULL voi lan tich va lan admin. */
+  /** Lan bo tich thu may (1, 2, 3…); NULL voi lan tich va lan admin. Chi de tra cuu. */
   lanHoanTac: integer("lan_hoan_tac"),
   /**
    * clock_timestamp() chu khong phai now(): now() dung yen ca giao dich, nen hai dong ghi

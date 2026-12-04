@@ -127,7 +127,7 @@ describe("GET /api/catalogue-sheet/san-sang/[dong]", () => {
   it("muc Sold, mon chua ai tich: dau trong, lich su rong", async () => {
     const body = (await (await goi("4", "D90001", "900001")).json()) as DuLieuChiTietSanSang;
     expect(body.ban).toEqual({
-      dau: { sku: "900001", daBan: false, ten: "", lucHienThi: null, conLai: 3, boTich: "khong" },
+      dau: { sku: "900001", daBan: false, ten: "", lucHienThi: null, boTich: "khong" },
       lichSu: [],
     });
     expect(body.loiBan).toBe(false);
@@ -145,7 +145,7 @@ describe("GET /api/catalogue-sheet/san-sang/[dong]", () => {
       soLanHoanTac: 0,
     });
     const LICH_SU = [
-      { hanhDong: "tich", ten: "Lan", laAdmin: false, lanHoanTac: null, lucHienThi: "14:32 03/12" },
+      { hanhDong: "tich", ten: "Lan", laAdmin: false, lucHienThi: "14:32 03/12" },
     ];
     layLichSuBan.mockResolvedValue(LICH_SU);
     const body = (await (await goi("4", "D90001", "900001")).json()) as DuLieuChiTietSanSang;
@@ -155,7 +155,6 @@ describe("GET /api/catalogue-sheet/san-sang/[dong]", () => {
         daBan: true,
         ten: "Lan",
         lucHienThi: "14:32 03/12",
-        conLai: 3,
         boTich: "duoc",
       },
       lichSu: LICH_SU,

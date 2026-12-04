@@ -33,7 +33,7 @@ export type KetQuaGhi =
   | { ok: true; trangThai: TrangThaiBan }
   | {
       ok: false;
-      lyDo: "da_ban" | "chua_ban" | "khong_phai_nguoi_tich" | "het_luot";
+      lyDo: "da_ban" | "chua_ban" | "khong_phai_nguoi_tich";
       trangThai: TrangThaiBan | null;
     };
 
@@ -99,8 +99,9 @@ export async function tichDaBan(
 }
 
 /**
- * Bo tich. Khoa dong (FOR UPDATE) roi moi ap luat: hai lan bo tich cung luc khong the cung
- * doc so_lan_hoan_tac = 2 roi cung duoc. Admin bo khong tinh luot.
+ * Bo tich. Khoa dong (FOR UPDATE) roi moi ap luat: hai lan bo tich cung luc thi lan sau thay
+ * mon da ve chua ban (chua_ban), khong ghi hai dong nhat ky. Khong gioi han so lan
+ * (04/12/2026); so_lan_hoan_tac van dem lan bo tich khong phai admin, chi de tra cuu.
  */
 export async function boTichDaBan(
   { sku, nguoi }: { sku: string; nguoi: NguoiGhi },
@@ -152,7 +153,6 @@ export async function layLichSuBan(sku: string, tx?: Tx): Promise<MucLichSuBan[]
       hanhDong: sanSangNhatKyBan.hanhDong,
       ten: sanSangNhatKyBan.nguoiTen,
       laAdmin: sanSangNhatKyBan.laAdmin,
-      lanHoanTac: sanSangNhatKyBan.lanHoanTac,
       luc: sanSangNhatKyBan.luc,
     })
     .from(sanSangNhatKyBan)

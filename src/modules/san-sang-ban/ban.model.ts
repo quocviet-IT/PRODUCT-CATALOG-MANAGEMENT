@@ -5,12 +5,11 @@ import type { MucQuyen } from "@/modules/nguoi-dung/nguoi-dung.model";
  * Luat cua nut Sold o READY TO SHIP (04/12/2026). Ham THUAN — khong cham DB, khong cham
  * Supabase — nen moi luat kiem duoc bang test.
  *
- * Anh chot 03/12/2026: chi NGUOI DA TICH bo tich duoc, toi da 3 lan moi mon (dem chung moi
- * nguoi); admin luon bo duoc va khong tinh luot. Het 3 lan thi lan tich ke tiep la chot.
- * Thiet ke: docs/superpowers/specs/2026-12-03-ready-to-ship-sold-design.md
+ * Chi NGUOI DA TICH bo tich duoc, bao nhieu lan cung duoc; sale khac khong bo duoc; admin
+ * luon bo duoc. Gioi han 3 lan cua ban 03/12 da bo ngay 04/12/2026 (anh yeu cau).
+ * Thiet ke: docs/superpowers/specs/2026-12-03-ready-to-ship-sold-design.md va
+ * docs/superpowers/specs/2026-12-04-sold-bo-gioi-han-design.md
  */
-
-export const SO_LAN_HOAN_TAC_TOI_DA = 3;
 
 /** Mot dong bang san_sang_da_ban, chi cac cot luat can. */
 export type TrangThaiBan = {
@@ -19,6 +18,7 @@ export type TrangThaiBan = {
   nguoiBanId: string | null;
   nguoiBanTen: string;
   banLuc: Date | null;
+  /** So lan bo tich khong phai admin — chi de tra cuu, KHONG con chan gi (04/12/2026). */
   soLanHoanTac: number;
 };
 
@@ -29,22 +29,15 @@ export type QuyenBoTich =
   | "chua_ban"
   | "duoc_admin"
   | "khong_phai_nguoi_tich"
-  | "het_luot"
   | "duoc";
 
-/** Thu tu kiem la mot phan cua luat: admin dung TRUOC "khong phai nguoi tich" va "het luot". */
+/** Thu tu kiem la mot phan cua luat: admin dung TRUOC "khong phai nguoi tich". */
 export function quyenBoTich(tt: TrangThaiBan | null, nguoi: NguoiThaoTac): QuyenBoTich {
   if (tt === null || !tt.daBan) return "chua_ban";
   if (nguoi.mucQuyen === "admin") return "duoc_admin";
   // Tai khoan nguoi tich bi xoa -> nguoiBanId NULL -> khong ai khop: chi admin bo duoc.
   if (tt.nguoiBanId !== nguoi.id) return "khong_phai_nguoi_tich";
-  if (tt.soLanHoanTac >= SO_LAN_HOAN_TAC_TOI_DA) return "het_luot";
   return "duoc";
-}
-
-/** So lan bo tich con lai cua MON (khong phai cua mot nguoi). Chua co dong = 3. */
-export function conLaiHoanTac(tt: TrangThaiBan | null): number {
-  return Math.max(0, SO_LAN_HOAN_TAC_TOI_DA - (tt?.soLanHoanTac ?? 0));
 }
 
 /** Ten hien thi: ho ten da cat khoang trang; rong thi lay phan truoc @ cua email. */
@@ -63,8 +56,6 @@ export type DauBanXem = {
   ten: string;
   /** "14:32 03/12" gio Viet Nam, dinh dang san o may chu; null khi chua ban. */
   lucHienThi: string | null;
-  /** So lan bo tich con lai cua mon. */
-  conLai: number;
   boTich: "duoc" | "duoc_admin" | "khong";
 };
 
@@ -75,7 +66,6 @@ export function xemDauBan(tt: TrangThaiBan, nguoiXem: NguoiThaoTac): DauBanXem {
     daBan: tt.daBan,
     ten: tt.daBan ? tt.nguoiBanTen : "",
     lucHienThi: tt.daBan && tt.banLuc ? dinhDangLucNgan(tt.banLuc) : null,
-    conLai: conLaiHoanTac(tt),
     boTich: q === "duoc" || q === "duoc_admin" ? q : "khong",
   };
 }
@@ -87,7 +77,6 @@ export function dauBanTrong(sku: string): DauBanXem {
     daBan: false,
     ten: "",
     lucHienThi: null,
-    conLai: SO_LAN_HOAN_TAC_TOI_DA,
     boTich: "khong",
   };
 }
@@ -97,8 +86,6 @@ export type MucLichSuBan = {
   hanhDong: "tich" | "bo_tich";
   ten: string;
   laAdmin: boolean;
-  /** Lan bo tich thu may (1..3); null voi lan tich va lan admin. */
-  lanHoanTac: number | null;
   lucHienThi: string;
 };
 
@@ -106,7 +93,6 @@ export type LyDoBan =
   | "da_ban"
   | "chua_ban"
   | "khong_phai_nguoi_tich"
-  | "het_luot"
   | "khong_con_tren_tab"
   | "sku_trung"
   | "sku_sai"

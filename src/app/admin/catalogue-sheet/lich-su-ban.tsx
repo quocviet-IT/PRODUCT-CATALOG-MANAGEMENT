@@ -1,9 +1,5 @@
 import type { BoChu } from "@/messages";
-import {
-  SO_LAN_HOAN_TAC_TOI_DA,
-  type DauBanXem,
-  type MucLichSuBan,
-} from "@/modules/san-sang-ban/ban.model";
+import type { DauBanXem, MucLichSuBan } from "@/modules/san-sang-ban/ban.model";
 
 /**
  * Muc "Sold" trong ngan chi tiet mon Ready to ship (04/12/2026): trang thai hien tai va lich
@@ -16,10 +12,7 @@ export function chuLichSu(m: MucLichSuBan, t: BoChu): string {
   const c = t.san_sang;
   if (m.hanhDong === "tich") return c.lich_su_tich.replace("{ten}", m.ten);
   if (m.laAdmin) return c.lich_su_bo_tich_admin.replace("{ten}", m.ten);
-  return c.lich_su_bo_tich
-    .replace("{ten}", m.ten)
-    .replace("{n}", String(m.lanHoanTac ?? ""))
-    .replace("{toi_da}", String(SO_LAN_HOAN_TAC_TOI_DA));
+  return c.lich_su_bo_tich.replace("{ten}", m.ten);
 }
 
 export function MucSold({

@@ -81,11 +81,11 @@ describe("tichDaBan", () => {
 });
 
 describe("boTichDaBan", () => {
-  it("nguoi tich bo 3 lan (nhat ky lan 1..3); lan thu 4 het_luot, dau giu nguyen", async () => {
+  it("nguoi tich bo bao nhieu lan cung duoc — lan thu 4, 5 van ok; nhat ky dem 1..5", async () => {
     await withRollback(async (tx) => {
       const lan = await taoNguoi(tx, "Lan", "sale");
       const sku = skuGia();
-      for (const lanThu of [1, 2, 3]) {
+      for (const lanThu of [1, 2, 3, 4, 5]) {
         await tichDaBan({ sku, ma: "D90001", nguoi: lan }, tx);
         const kq = await boTichDaBan({ sku, nguoi: lan }, tx);
         expect(kq).toMatchObject({
@@ -99,15 +99,8 @@ describe("boTichDaBan", () => {
           },
         });
       }
-      await tichDaBan({ sku, ma: "D90001", nguoi: lan }, tx);
-      const kq = await boTichDaBan({ sku, nguoi: lan }, tx);
-      expect(kq).toMatchObject({
-        ok: false,
-        lyDo: "het_luot",
-        trangThai: { daBan: true, nguoiBanId: lan.id, soLanHoanTac: 3 },
-      });
       const boTich = (await nhatKy(tx, sku)).filter((d) => d.hanhDong === "bo_tich");
-      expect(boTich.map((d) => d.lanHoanTac).sort()).toEqual([1, 2, 3]);
+      expect(boTich.map((d) => d.lanHoanTac).sort()).toEqual([1, 2, 3, 4, 5]);
       expect(boTich.every((d) => d.laAdmin === false)).toBe(true);
     });
   });
@@ -128,7 +121,7 @@ describe("boTichDaBan", () => {
     });
   });
 
-  it("admin bo tich: khong tang luot, nhat ky la_admin va lan_hoan_tac NULL — ke ca khi het luot", async () => {
+  it("admin bo tich: khong tang bo dem, nhat ky la_admin va lan_hoan_tac NULL", async () => {
     await withRollback(async (tx) => {
       const lan = await taoNguoi(tx, "Lan", "sale");
       const sep = await taoNguoi(tx, "Hoa", "admin");
@@ -182,12 +175,14 @@ describe("doc", () => {
       await tichDaBan({ sku, ma: "D90001", nguoi: lan }, tx);
       await boTichDaBan({ sku, nguoi: sep }, tx);
       const ls = await layLichSuBan(sku, tx);
-      expect(ls.map((m) => [m.hanhDong, m.ten, m.laAdmin, m.lanHoanTac])).toEqual([
-        ["bo_tich", "Hoa", true, null],
-        ["tich", "Lan", false, null],
-        ["bo_tich", "Lan", false, 1],
-        ["tich", "Lan", false, null],
+      expect(ls.map((m) => [m.hanhDong, m.ten, m.laAdmin])).toEqual([
+        ["bo_tich", "Hoa", true],
+        ["tich", "Lan", false],
+        ["bo_tich", "Lan", false],
+        ["tich", "Lan", false],
       ]);
+      // Lich su xuong trinh duyet khong con so lan bo tich (04/12/2026).
+      for (const m of ls) expect(m).not.toHaveProperty("lanHoanTac");
       for (const m of ls) expect(m.lucHienThi).toMatch(/^\d{2}:\d{2} \d{2}\/\d{2}$/);
       expect(JSON.stringify(ls)).not.toContain("@");
     });

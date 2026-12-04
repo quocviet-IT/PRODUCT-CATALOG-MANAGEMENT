@@ -46,8 +46,8 @@ describe("GET /api/catalogue-sheet/san-sang/da-ban", () => {
     const body = (await res.json()) as DuLieuDauBan;
     expect(body).toEqual({
       dau: [
-        { sku: "900001", daBan: true, ten: "Lan", lucHienThi: "14:32 03/12", conLai: 2, boTich: "duoc" },
-        { sku: "900002", daBan: false, ten: "", lucHienThi: null, conLai: 0, boTich: "khong" },
+        { sku: "900001", daBan: true, ten: "Lan", lucHienThi: "14:32 03/12", boTich: "duoc" },
+        { sku: "900002", daBan: false, ten: "", lucHienThi: null, boTich: "khong" },
       ],
     });
     expect(JSON.stringify(body)).not.toContain(LAN_ID);

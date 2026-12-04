@@ -32,7 +32,6 @@ const CHUA_BAN: DauBanXem = {
   daBan: false,
   ten: "",
   lucHienThi: null,
-  conLai: 3,
   boTich: "khong",
 };
 const LAN_BAN: DauBanXem = {
@@ -40,7 +39,6 @@ const LAN_BAN: DauBanXem = {
   daBan: true,
   ten: "Lan",
   lucHienThi: "14:32 03/12",
-  conLai: 2,
   boTich: "duoc",
 };
 
@@ -69,25 +67,23 @@ describe("NutBan", () => {
     expect(html).not.toContain('disabled=""');
   });
 
-  it("da ban, nguoi xem la nguoi tich con luot: nhan, ten · gio, nut Bo tich (con 2)", () => {
+  it("da ban, nguoi xem la nguoi tich: nhan, ten · gio, nut Bo tich khong kem so lan", () => {
     const html = ve({ dau: [LAN_BAN] });
     expect(html).toContain('data-da-ban="true"');
     expect(html).toContain(`>${c.da_ban}</span>`);
     expect(html).toContain(">Lan · 14:32 03/12</span>");
-    expect(html).toContain(`>${c.bo_tich_con.replace("{n}", "2")}</button>`);
+    expect(html).toContain(">Bỏ tích</button>");
   });
 
-  it("admin: nut Bo tich khong kem so luot", () => {
+  it("admin: cung nut Bo tich", () => {
     const html = ve({ dau: [{ ...LAN_BAN, boTich: "duoc_admin" }], laAdmin: true });
     expect(html).toContain(`>${c.bo_tich}</button>`);
   });
 
-  it("nguoi khac xem: chi nhan, title giai thich; het luot thi noi nho admin", () => {
+  it("nguoi khac xem: chi nhan, khong nut, title noi chi nguoi tich hoac admin bo duoc", () => {
     const khac = ve({ dau: [{ ...LAN_BAN, boTich: "khong" }] });
     expect(khac).not.toContain("<button");
-    expect(khac).toContain(`title="${c.chi_nguoi_tich}"`);
-    const het = ve({ dau: [{ ...LAN_BAN, conLai: 0, boTich: "khong" }] });
-    expect(het).toContain(`title="${c.loi_het_luot.replace("{n}", "3")}"`);
+    expect(khac).toContain('title="Chỉ người tích hoặc admin bỏ tích được."');
   });
 
   it("chua doc duoc dau da ban (dauDau null): nut khoa", () => {
@@ -103,24 +99,33 @@ describe("cauXacNhan", () => {
     expect(tenMon(null, "900006", t)).toBe(`${c.thieu_ma_ngan} (SKU 900006)`);
   });
 
-  it("tich: noi so lan bo tich con lai; het luot bao lan cuoi; admin khong noi luot", () => {
+  it("tich: sale duoc nhac chi minh hoac admin bo duoc; admin chi hoi", () => {
     expect(cauXacNhan("tich", CHUA_BAN, false, mon, t)).toBe(
-      "Đánh dấu ĐÃ BÁN D90001 (SKU 900001)?\nBạn còn bỏ tích được 3 lần.",
+      "Đánh dấu ĐÃ BÁN D90001 (SKU 900001)?\nSau khi tích, chỉ bạn hoặc admin bỏ tích được.",
     );
-    expect(cauXacNhan("tich", { ...CHUA_BAN, conLai: 0 }, false, mon, t)).toBe(
-      c.xac_nhan_tich_cuoi.replace("{mon}", mon),
-    );
-    expect(cauXacNhan("tich", { ...CHUA_BAN, conLai: 0 }, true, mon, t)).toBe(
-      c.xac_nhan_tich_admin.replace("{mon}", mon),
+    expect(cauXacNhan("tich", CHUA_BAN, true, mon, t)).toBe(
+      "Đánh dấu ĐÃ BÁN D90001 (SKU 900001)?",
     );
   });
 
-  it("bo tich: sale thay so lan con lai SAU lan nay; admin thay khong tinh luot", () => {
+  it("bo tich: khong con noi so lan; admin noi quyen admin", () => {
     expect(cauXacNhan("boTich", LAN_BAN, false, mon, t)).toBe(
-      "Bỏ tích đã bán D90001 (SKU 900001)?\nSau lần này bạn còn bỏ tích được 1 lần.",
+      "Bỏ tích đã bán D90001 (SKU 900001)?",
     );
     expect(cauXacNhan("boTich", { ...LAN_BAN, boTich: "duoc_admin" }, true, mon, t)).toBe(
-      c.xac_nhan_bo_tich_admin.replace("{mon}", mon),
+      "Bỏ tích đã bán D90001 (SKU 900001) bằng quyền admin?",
+    );
+  });
+
+  it("ban tieng Anh cung khong con so lan", () => {
+    const en = boChu("en");
+    const monEn = tenMon("D90001", "900001", en);
+    expect(cauXacNhan("tich", CHUA_BAN, false, monEn, en)).toBe(
+      "Mark D90001 (SKU 900001) as SOLD?\nAfter this, only you or an admin can undo it.",
+    );
+    expect(cauXacNhan("boTich", LAN_BAN, false, monEn, en)).toBe("Undo SOLD for D90001 (SKU 900001)?");
+    expect(cauXacNhan("boTich", { ...LAN_BAN, boTich: "duoc_admin" }, true, monEn, en)).toBe(
+      "Undo SOLD for D90001 (SKU 900001) as an admin?",
     );
   });
 });
@@ -137,7 +142,6 @@ describe("chuLyDo", () => {
   });
 
   it("cac ly do con lai: dung cau", () => {
-    expect(chuLyDo("het_luot", LAN_BAN, t)).toBe(c.loi_het_luot.replace("{n}", "3"));
     expect(chuLyDo("khong_phai_nguoi_tich", LAN_BAN, t)).toBe(
       c.loi_khong_phai_nguoi_tich.replace("{ten}", "Lan"),
     );
