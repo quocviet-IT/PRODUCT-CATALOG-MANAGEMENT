@@ -79,6 +79,13 @@ Khách mở link ở tên miền nào thì hình xem trước nằm ở đúng t
 
 Link khoá, hết hạn, hoặc không có ảnh: giữ nguyên như hiện nay (chỉ có `title` mặc định).
 
+**Sửa sau review (04/12):** link còn mở thì khai thêm `description` (và `openGraph.description`)
+là câu số mẫu đang hiện trên trang khách (`chia_se.khach_gom`, "{n} mẫu" / "{n} models") theo
+ngôn ngữ sale chọn. Không khai thì Next lấy câu mô tả hệ thống nội bộ (tiếng Việt) của layout
+gốc điền vào hình xem trước. Không khai `width`/`height` của ảnh: đo 31 ảnh thật thì có 7 cỡ
+khác nhau (1200×1200, 1200×801, 800×1200, 512×512…), khai cố định là khai sai. Dung lượng đo
+cùng lúc: trung vị 77 KB, lớn nhất 230 KB — dưới ngưỡng khoảng 300 KB, chưa cần ép thêm.
+
 ### 4. Nút "Ảnh gửi kèm" — `NutAnhGuiKem({ slug })`
 
 Trong `nut-chep.tsx`, đặt ngay sau `NutChepTinNhan`, cùng kiểu chữ và cỡ icon:
@@ -91,6 +98,11 @@ Trong `nut-chep.tsx`, đặt ngay sau `NutChepTinNhan`, cùng kiểu chữ và c
 - Sau khi bấm, nhãn đổi 2 giây thành "Đã chép tin nhắn" (giống nút chép).
 - `title` gợi ý cách dùng.
 - Danh sách `/admin/catalogue`: chỉ hiện khi `c.trangThai === "mo"`. Màn hình vừa tạo: luôn hiện.
+- **Sửa sau review (04/12):** catalogue không có ảnh nào (sale bỏ chọn hết ảnh — 1 trong 60
+  catalogue đang mở lúc đo) cũng ẩn nút, vì tuyến ảnh trả 404: máy tính báo tải thất bại, điện
+  thoại mở tab trắng, trong khi nhãn vẫn báo "Đã chép tin nhắn". Nút nhận thêm `coAnh` (bắt
+  buộc): danh sách truyền `soAnh > 0`; màn hình vừa tạo nhận `coAnh` do `taoCatalogue` trả về,
+  tính từ nội dung đã lưu.
 
 ### 5. Chữ (vi/en, khối `danh_sach_catalogue`)
 

@@ -29,15 +29,24 @@ export async function generateMetadata(
   // Link da dong thi tieu de tab cung khong duoc mang ten catalogue: ten do
   // thuong co ten khach hang trong no.
   if (!c || !conMoDuoc(c.hetHanLuc, c.khoaLuc, new Date())) return { title: macDinh };
+  // Mo ta = cau "n mau" dang hien tren trang khach, theo ngon ngu sale chon. KHONG khai
+  // thi Next lay cau mo ta he thong noi bo (tieng Viet) cua layout goc dien vao hinh xem
+  // truoc — khach My thay mot dong tieng Viet duoi tam anh.
+  const moTa = boChu(c.giaoDien.ngonNgu).chia_se.khach_gom.replace(
+    "{n}",
+    String(c.noiDung.muc.length),
+  );
   // Hinh xem truoc (04/12/2026): cung mot anh voi nut "Anh gui kem" cua sale. Chi khai
   // khi link con mo — link da dong thi khong lo anh, cung nhu khong lo ten. URL phai
   // tuyet doi, tren dung ten mien khach dang mo.
-  if (!anhGuiKem(c.noiDung)) return { title: c.ten };
+  if (!anhGuiKem(c.noiDung)) return { title: c.ten, description: moTa };
   const goc = await gocYeuCau();
   return {
     title: c.ten,
+    description: moTa,
     openGraph: {
       title: c.ten,
+      description: moTa,
       images: [{ url: `${goc}${duongDanAnhGuiKem(c.slug)}`, type: "image/jpeg" }],
     },
   };

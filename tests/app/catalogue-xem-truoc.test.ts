@@ -57,15 +57,34 @@ beforeEach(() => {
 describe("hinh xem truoc cua link catalogue (og:image)", () => {
   it("link mo va co anh: og:image la anh gui kem, tren dung ten mien khach dang mo", async () => {
     timCatalogue.mockResolvedValue(catalogue());
+    const moTa = boChu("vi").chia_se.khach_gom.replace("{n}", "1");
     expect(await goi(SLUG)).toEqual({
       title: "Day chuyen mau",
+      description: moTa,
       openGraph: {
         title: "Day chuyen mau",
+        description: moTa,
         images: [
           { url: `https://hpcatalogue.app/catalogue/${SLUG}/anh-gui-kem.jpg`, type: "image/jpeg" },
         ],
       },
     });
+  });
+
+  it("mo ta la cau so mau cua trang khach, theo ngon ngu sale chon — khong phai cau mo ta he thong noi bo", async () => {
+    timCatalogue.mockResolvedValue(
+      catalogue({
+        giaoDien: docGiaoDien({ ngonNgu: "en" }),
+        noiDung: { phienBan: 1, muc: [muc("anhChinh0001"), muc("anhMauHai002")] },
+      }),
+    );
+    const meta = await goi(SLUG);
+    const moTa = boChu("en").chia_se.khach_gom.replace("{n}", "2");
+    expect(meta.description).toBe(moTa);
+    expect(meta.openGraph?.description).toBe(moTa);
+    for (const nn of ["vi", "en"] as const) {
+      expect(meta.description).not.toBe(boChu(nn).trang.mo_ta);
+    }
   });
 
   it("mo bang ten link cu: anh tro toi slug hien tai", async () => {
@@ -93,9 +112,12 @@ describe("hinh xem truoc cua link catalogue (og:image)", () => {
     }
   });
 
-  it("catalogue khong co anh nao: giu tieu de, khong khai og:image", async () => {
+  it("catalogue khong co anh nao: giu tieu de va mo ta, khong khai og:image", async () => {
     timCatalogue.mockResolvedValue(catalogue({ noiDung: { phienBan: 1, muc: [muc()] } }));
-    expect(await goi(SLUG)).toEqual({ title: "Day chuyen mau" });
+    expect(await goi(SLUG)).toEqual({
+      title: "Day chuyen mau",
+      description: boChu("vi").chia_se.khach_gom.replace("{n}", "1"),
+    });
   });
 
   it("slug sai dang: tieu de mac dinh, khong cham DB", async () => {
