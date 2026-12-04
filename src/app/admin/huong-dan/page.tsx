@@ -62,6 +62,15 @@ function cacPhan(t: BoChu): Phan[] {
       ],
     },
     {
+      // Ready to ship + nut Sold (04/12/2026). Anh 22/23 chup SAU buoc 21 trong script
+      // (trang thai Sold gia, chan o mang) nhung dung o day, ngay sau phan chon mau.
+      ten: h.phan.san_sang,
+      buoc: [
+        { anh: "22-san-sang", nd: h.san_sang },
+        { anh: "23-lich-su-ban", nd: h.lich_su_ban },
+      ],
+    },
+    {
       ten: h.phan.tao,
       buoc: [
         { anh: "06-ten-link", nd: h.ten_link },

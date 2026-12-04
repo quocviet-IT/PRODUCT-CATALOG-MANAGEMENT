@@ -8,7 +8,7 @@
 export const HUONG_DAN_VI = {
   tieu_de: "Hướng dẫn sử dụng",
   nut_menu: "Hướng dẫn",
-  mo_ta: "Từ lúc tìm mẫu, tạo catalogue, gửi link cho khách tới lúc theo dõi link đã gửi. Mỗi bước có ảnh màn hình thật; số trên ảnh ứng với số trong phần chú thích ngay dưới ảnh.",
+  mo_ta: "Từ lúc tìm mẫu, đánh dấu món Ready to ship đã bán, tạo catalogue, gửi link cho khách tới lúc theo dõi link đã gửi. Mỗi bước có ảnh màn hình thật; số trên ảnh ứng với số trong phần chú thích ngay dưới ảnh.",
   buoc: "Bước {n}",
   phan_so: "Phần {n}",
   chua_co_anh: "Ảnh minh hoạ cho bước này chưa được chụp.",
@@ -21,6 +21,7 @@ export const HUONG_DAN_VI = {
   phan: {
     bat_dau: "Bắt đầu",
     chon_mau: "Tìm và chọn mẫu",
+    san_sang: "Ready to ship và Sold",
     tao: "Tạo catalogue",
     khach: "Khách nhận được gì",
     quan_ly: "Quản lý link đã gửi",
@@ -107,6 +108,37 @@ export const HUONG_DAN_VI = {
       "Danh sách đang chọn được nhớ trên trình duyệt: đổi bộ lọc, đổi trang, đổi kiểu xem hay tải lại trang đều không mất. Sang máy khác thì phải tích lại.",
       "Một mẫu nằm trên nhiều dòng (khác size, khác trọng lượng) chỉ có ô tích ở dòng đầu; các dòng sau hiện chữ Cùng mẫu. Mỗi mẫu chỉ vào catalogue một lần.",
       "Cứ tìm và lọc tiếp để chọn thêm — các mẫu đã tích vẫn giữ nguyên.",
+    ],
+  },
+
+  san_sang: {
+    ten: "Mục Ready to ship và nút Sold",
+    mo_ta: "Ready to ship là những món đang có sẵn, lấy từ tab Catalogue - OL Ready to ship của bảng tính. Ở trang Catalogue Online, bấm READY TO SHIP để xem. Chốt bán món nào thì bấm Sold ở món đó: sale sau mở ra biết ngay món đã có người bán, ai bán, để tư vấn khách cho đúng.",
+    chu: [
+      "Bấm READY TO SHIP (cạnh TABLE và IMAGE GRID) để mở danh sách món có sẵn.",
+      "Món chưa bán có nút Sold. Bấm Sold, đọc hộp xác nhận rồi bấm OK: món được đánh dấu đã bán, kèm tên anh và giờ bấm.",
+      "Món người khác đã bán: hiện nhãn Đã bán, tên người bán và giờ. Không có nút Bỏ tích — chỉ người đã tích hoặc quản trị bỏ được.",
+      "Món chính anh đã tích có nút Bỏ tích: bấm khi lỡ tích nhầm hoặc khách đổi ý. Bỏ tích bao nhiêu lần cũng được.",
+    ],
+    meo: [
+      "Sold chỉ lưu trên hệ thống, không sửa bảng tính. Món đã bán vẫn nằm trong danh sách (dòng đổi nền cho dễ nhận ra) và vẫn chọn vào catalogue được.",
+      "Trạng thái Sold tự cập nhật mỗi phút và mỗi khi anh quay lại tab trình duyệt, nên thấy ngay món đồng nghiệp vừa bán.",
+      "Món chưa có SKU trên bảng tính hiện chữ Thiếu SKU thay cho nút Sold — điền cột SKU rồi đợi vài phút.",
+      "Hai người bấm Sold cùng một món gần như cùng lúc: người bấm trước được ghi, người sau thấy báo món đã bán bởi ai, lúc nào.",
+    ],
+  },
+
+  lich_su_ban: {
+    ten: "Xem ai đã bán và lịch sử Sold",
+    mo_ta: "Bấm vào một dòng ở mục Ready to ship để mở ngăn chi tiết bên phải. Mục Sold ở cuối ngăn cho biết món đã bán chưa, ai bán, lúc nào, và mọi lần tích hay bỏ tích trước đó.",
+    chu: [
+      "SKU của món. Sold đánh dấu theo SKU — từng chiếc, nên hai món cùng mã vẫn tính riêng.",
+      "Trạng thái hiện tại: Đã bán kèm tên và giờ, hoặc Chưa bán.",
+      "Lịch sử, mới nhất ở trên: ai tích đã bán, ai bỏ tích, lúc nào. Lần bỏ tích bằng quyền quản trị ghi thêm chữ admin.",
+    ],
+    meo: [
+      "Muốn bỏ tích một món người khác đã bán (khách trả hàng, tích nhầm) thì nhờ chính người đó hoặc quản trị.",
+      "Lịch sử không sửa, không xoá được — dùng để đối chiếu khi cần.",
     ],
   },
 
@@ -396,6 +428,18 @@ export const HUONG_DAN_VI = {
     {
       hoi: "Đã tích chọn mẫu mà sang máy khác không thấy?",
       dap: "Danh sách đang chọn lưu trên trình duyệt của máy đang dùng. Sang máy khác, đổi trình duyệt hay xoá dữ liệu trình duyệt thì phải tích lại.",
+    },
+    {
+      hoi: "Lỡ bấm Sold nhầm món thì sao?",
+      dap: "Bấm Bỏ tích ngay ở món đó, trong cột Sold. Người đã tích bỏ tích bao nhiêu lần cũng được.",
+    },
+    {
+      hoi: "Đồng nghiệp đã bấm Sold một món mà khách của tôi vẫn muốn mua?",
+      dap: "Hỏi người đã bán — tên và giờ hiện ngay trên dòng đó. Nếu món chưa thật sự bán, người đó bỏ tích; người đó vắng thì nhờ quản trị. Sale khác không bỏ tích được món người khác đã tích.",
+    },
+    {
+      hoi: "Vì sao có món không có nút Sold?",
+      dap: "Món đó chưa có SKU trên tab Ready to ship của bảng tính, nên ô Sold hiện chữ Thiếu SKU. Điền SKU, đợi vài phút rồi tải lại trang.",
     },
     {
       hoi: "Mẫu mới thêm vào bảng tính chưa thấy trên hệ thống?",

@@ -7,7 +7,7 @@ import type { BoChu } from "./index";
 export const HUONG_DAN_EN: BoChu["huong_dan"] = {
   tieu_de: "How to use it",
   nut_menu: "Guide",
-  mo_ta: "From finding a model and building a catalogue to sending the link and keeping track of it. Each step has a real screenshot; the numbers on the picture match the notes right below it.",
+  mo_ta: "From finding a model, marking Ready to ship pieces as sold and building a catalogue to sending the link and keeping track of it. Each step has a real screenshot; the numbers on the picture match the notes right below it.",
   buoc: "Step {n}",
   phan_so: "Part {n}",
   chua_co_anh: "The screenshot for this step has not been captured yet.",
@@ -20,6 +20,7 @@ export const HUONG_DAN_EN: BoChu["huong_dan"] = {
   phan: {
     bat_dau: "Getting started",
     chon_mau: "Find and pick models",
+    san_sang: "Ready to ship and Sold",
     tao: "Build a catalogue",
     khach: "What your customer gets",
     quan_ly: "Manage the links you sent",
@@ -106,6 +107,37 @@ export const HUONG_DAN_EN: BoChu["huong_dan"] = {
       "Your selection is remembered in this browser: changing filters, pages or views, or reloading, keeps it. On another computer you tick again.",
       "A model spread over several rows (different sizes or weights) has a tick box only on its first row; later rows say Same model. Each model goes into a catalogue once.",
       "Keep searching and filtering to add more — models already ticked stay ticked.",
+    ],
+  },
+
+  san_sang: {
+    ten: "Ready to ship and the Sold button",
+    mo_ta: "Ready to ship lists the pieces in stock now, read from the Catalogue - OL Ready to ship tab of the spreadsheet. On Catalogue Online, press READY TO SHIP to see them. When you close a sale on a piece, press Sold on it: the next salesperson who opens the list knows at once that it is sold, and by whom, and advises the customer correctly.",
+    chu: [
+      "Press READY TO SHIP (next to TABLE and IMAGE GRID) to open the list of pieces in stock.",
+      "A piece not yet sold has a Sold button. Press Sold, read the confirmation and press OK: the piece is marked sold with your name and the time.",
+      "A piece someone else sold shows Sold, their name and the time. There is no Undo button — only the person who marked it or an admin can undo.",
+      "A piece you marked has an Undo button: press it if you marked it by mistake or the customer changed their mind. You can undo as many times as needed.",
+    ],
+    meo: [
+      "Sold is kept in the system only; the spreadsheet does not change. A sold piece stays in the list (its row changes background so it is easy to spot) and can still go into a catalogue.",
+      "Sold marks refresh every minute and whenever you come back to the browser tab, so you see at once what colleagues just sold.",
+      "A piece with no SKU on the spreadsheet shows No SKU instead of the Sold button — fill in the SKU column, then wait a few minutes.",
+      "If two people press Sold on the same piece at almost the same moment, the first press is kept; the second sees who sold it and when.",
+    ],
+  },
+
+  lich_su_ban: {
+    ten: "See who sold it and the Sold history",
+    mo_ta: "Click a row in Ready to ship to open the detail panel on the right. The Sold section at the bottom shows whether the piece is sold, who sold it and when, and every earlier mark and undo.",
+    chu: [
+      "The SKU of the piece. Sold is recorded per SKU — per individual piece, so two pieces with the same model code count separately.",
+      "Current status: Sold with a name and time, or Not sold.",
+      "History, newest first: who marked it sold, who undid it, and when. An undo made with admin rights says admin.",
+    ],
+    meo: [
+      "To undo a piece someone else sold (a return, a mistake), ask that person or an admin.",
+      "The history cannot be edited or deleted — use it to check back when needed.",
     ],
   },
 
@@ -395,6 +427,18 @@ export const HUONG_DAN_EN: BoChu["huong_dan"] = {
     {
       hoi: "I ticked models but they are gone on another computer?",
       dap: "Your selection is stored in the browser on the computer you used. On another computer or browser, or after clearing browser data, tick them again.",
+    },
+    {
+      hoi: "I pressed Sold on the wrong piece. What now?",
+      dap: "Press Undo on that piece, in the Sold column. The person who marked it can undo as many times as needed.",
+    },
+    {
+      hoi: "A colleague marked a piece Sold but my customer still wants it?",
+      dap: "Ask the colleague who sold it — their name and the time show on that row. If the piece is not really sold, they undo it; if they are away, ask an admin. Other salespeople cannot undo a piece someone else marked.",
+    },
+    {
+      hoi: "Why do some pieces have no Sold button?",
+      dap: "The piece has no SKU on the Ready to ship tab of the spreadsheet, so the Sold cell shows No SKU. Fill in the SKU, wait a few minutes and reload the page.",
     },
     {
       hoi: "A model I just added to the spreadsheet is not showing?",
