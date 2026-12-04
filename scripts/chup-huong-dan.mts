@@ -32,7 +32,8 @@ import { COOKIE_NGON_NGU, NGON_NGU, NHAN_NGON_NGU, type NgonNgu } from "../src/m
  * roi vao cho trong — o so ve bang px cua KHUNG huong dan (rong 768) nen tren anh
  * 1440px no to gan gap doi. Soat bang mat tren chinh trang huong dan.
  *
- * Tai khoan tam va catalogue tam bi XOA trong finally. Script KHONG gui gop y nao.
+ * Tai khoan tam va catalogue tam bi XOA trong finally. Script KHONG gui gop y nao, KHONG bam
+ * Sold hay Bo tich (buoc 22/23 dung trang thai Sold gia, chan o mang).
  */
 
 const CONG = Number(process.env.CONG_CHUP ?? 3100);
@@ -285,6 +286,20 @@ async function cheNganChiTiet(ngan: Locator, t: BoChu): Promise<void> {
     const p = el.querySelector("h2 + p");
     if (p) p.textContent = a.chuChiTiet;
   }, { mau, chuChiTiet: k.chuChiTiet });
+}
+
+/** Bang READY TO SHIP: an cot SKU tu 03/12 nen chi con O chu va Chi tiet san pham phai che. */
+async function cheBangSanSang(page: Page, t: BoChu): Promise<void> {
+  const k = cotNoiBo(t);
+  await page.locator("table").first().evaluate((b, a) => {
+    const cot = [...b.querySelectorAll("thead th")].map((th) => (th.textContent ?? "").trim().toLowerCase());
+    b.querySelectorAll("tbody tr").forEach((tr) => {
+      tr.querySelectorAll("td").forEach((td, j) => {
+        if (cot[j] === a.chiTiet) td.textContent = a.chuChiTiet;
+        else if (cot[j] === a.oChu) td.textContent = a.chuOChu;
+      });
+    });
+  }, { chiTiet: t.san_sang.cot_chi_tiet.toLowerCase(), oChu: k.oChu, chuChiTiet: k.chuChiTiet, chuOChu: k.chuOChu });
 }
 
 async function cheGopY(page: Page, noiDung: readonly string[]): Promise<void> {
@@ -757,6 +772,91 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
       { o: dongTk.getByRole("button", { name: co(nd.dat_mat_khau) }), huong: "duoi" },
       { o: dongTk.getByRole("button", { name: new RegExp(`^(${thoat(nd.khoa)}|${thoat(nd.mo_khoa)})$`, "i") }), huong: "duoi" },
     ]);
+
+    // --- 22 + 23. Ready to ship va nut Sold (04/12/2026) ---
+    // Trang thai Sold la GIA, chan o mang: script KHONG bam Sold hay Bo tich, khong ghi gi
+    // vao hai bang Sold. Trang that doc dau da ban o may chu (co the co ten nhan vien that),
+    // nen phai phat visibilitychange de trang tai lai tu tuyen da bi chan — tai lai THAY
+    // ca bang, khong gop. Ma va anh san pham that giu; O chu, Chi tiet, SKU doi minh hoa.
+    const ss = t.san_sang;
+    const knb = cotNoiBo(t);
+    const tenKhac = HO_TEN_MINH_HOA[1];
+    const tenAdmin = HO_TEN_MINH_HOA[2];
+    const LUC_KHAC = "16:20 03/12";
+    const LUC_MINH = "09:40 04/12";
+    const dauGia: { sku: string; daBan: boolean; ten: string; lucHienThi: string | null; boTich: "duoc" | "khong" }[] = [];
+    const laDaBan = (u: URL) => u.pathname === "/api/catalogue-sheet/san-sang/da-ban";
+    const laChiTietSs = (u: URL) => u.pathname.startsWith("/api/catalogue-sheet/san-sang/") && !laDaBan(u);
+    await page.route(laDaBan, (r) => r.fulfill({ json: { dau: dauGia } }));
+    await page.route(laChiTietSs, async (r) => {
+      const res = await r.fetch();
+      if (!res.ok()) return r.fulfill({ response: res });
+      const body = (await res.json()) as { mon: Record<string, unknown>; ban: unknown; loiBan: boolean };
+      body.mon = { ...body.mon, sku: "900103", oChu: knb.chuOChu, chiTiet: knb.chuChiTiet };
+      body.ban = {
+        dau: { sku: "900103", daBan: true, ten: TEN_HIEN, lucHienThi: LUC_MINH, boTich: "duoc" },
+        lichSu: [
+          { hanhDong: "tich", ten: TEN_HIEN, laAdmin: false, lucHienThi: LUC_MINH },
+          { hanhDong: "bo_tich", ten: tenAdmin, laAdmin: true, lucHienThi: "09:15 04/12" },
+          { hanhDong: "tich", ten: tenKhac, laAdmin: false, lucHienThi: LUC_KHAC },
+        ],
+      };
+      body.loiBan = false;
+      return r.fulfill({ response: res, json: body });
+    });
+
+    await page.setViewportSize({ width: RONG, height: CAO });
+    await page.goto(`${GOC}/admin/catalogue-sheet?xem=san-sang`, { waitUntil: "networkidle" });
+    // Ba mon dau co anh va co SKU: chua ban / nguoi khac ban / chinh minh ban.
+    const dongSs = page.locator('tbody tr[data-sku]:not([data-sku=""])').filter({ has: page.locator("img") });
+    if ((await dongSs.count()) < 3) throw new Error("Ready to ship: cần ít nhất 3 món có ảnh và SKU để chụp bước 22.");
+    const [dongChua, dongKhac, dongMinh] = [dongSs.nth(0), dongSs.nth(1), dongSs.nth(2)];
+    for (const [dong, ten, luc, boTich] of [[dongKhac, tenKhac, LUC_KHAC, "khong"], [dongMinh, TEN_HIEN, LUC_MINH, "duoc"]] as const) {
+      const sku = await dong.getAttribute("data-sku");
+      if (!sku) throw new Error("Ready to ship: dòng không có data-sku.");
+      dauGia.push({ sku, daBan: true, ten, lucHienThi: luc, boTich });
+    }
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await page.waitForFunction(() => document.querySelectorAll("[data-da-ban]").length === 2, null, { timeout: 15_000 });
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("tbody tr")].slice(0, 6).flatMap((tr) => [...tr.querySelectorAll("img")])
+        .every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0),
+      null,
+      { timeout: 30_000 },
+    );
+    await cheBangSanSang(page, t);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(500);
+    await chup(luot, page, "22-san-sang", [
+      { o: page.getByRole("link", { name: dung(cs.xem_san_sang) }), huong: "trai" },
+      { o: dongChua.getByRole("button", { name: dung(ss.nut_sold) }), huong: "trai" },
+      { o: dongKhac.getByText(`${tenKhac} · ${LUC_KHAC}`), huong: "trai" },
+      { o: dongMinh.getByRole("button", { name: dung(ss.bo_tich) }), huong: "trai" },
+    ]);
+
+    // Ngan chi tiet cua mon "chinh minh ban": muc Sold + lich su (gia, qua tuyen da chan).
+    await page.setViewportSize({ width: RONG, height: 1100 });
+    await dongMinh.locator("td").nth(2).click();
+    const nganSs = page.getByRole("dialog", { name: co(ss.chi_tiet_mon) });
+    const mucSold = nganSs.locator("section").filter({ has: page.locator("h3", { hasText: dung(ss.muc_sold) }) });
+    await mucSold.locator("ol li").first().waitFor({ timeout: 20_000 });
+    await page.waitForFunction(
+      () => [...document.querySelectorAll("aside[role=dialog] img")]
+        .every((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth > 0),
+      null,
+      { timeout: 30_000 },
+    );
+    await cheBangSanSang(page, t);
+    await page.waitForTimeout(800);
+    await chup(luot, page, "23-lich-su-ban", [
+      { o: nganSs.locator("dt").filter({ hasText: dung(t.catalogue_sheet.cot_sku) }), huong: "phai" },
+      { o: mucSold.locator("p").first(), huong: "phai" },
+      { o: mucSold.locator("ol li").first(), huong: "phai" },
+    ]);
+    await page.keyboard.press("Escape");
+    await page.unroute(laDaBan);
+    await page.unroute(laChiTietSs);
+    await page.setViewportSize({ width: RONG, height: CAO });
 
     await writeFile(join(luot.thuMuc, "diem.json"), JSON.stringify(luot.diem, null, 2) + "\n", "utf8");
     console.log(`  [${nn}] diem.json — vị trí mũi tên, đo từ chính trang\n`);
