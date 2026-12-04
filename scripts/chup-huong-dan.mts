@@ -109,7 +109,12 @@ const MAU = {
 type Huong = "trai" | "phai" | "tren" | "duoi";
 type Khung = { x: number; y: number; width: number; height: number };
 type Diem = { x: number; y: number; huong: Huong };
-type Moc = { o: Locator; huong: Huong };
+/**
+ * `theoChu`: do hop cua CHU ben trong the chu khong phai hop cua the. Dung cho the khoi
+ * (li, p) keo het be ngang: mep phai cua the nam tit ngoai le, mep phai cua chu moi la cho
+ * can chi (04/12/2026).
+ */
+type Moc = { o: Locator; huong: Huong; theoChu?: true };
 
 // --- Tim theo chu cua bo chu ---------------------------------------------------------
 
@@ -181,7 +186,14 @@ async function chup(luot: Luot, page: Page, ten: string, moc: Moc[], khungCat?: 
   const doHet = async () => {
     const hop: Khung[] = [];
     for (const [i, m] of moc.entries()) {
-      const o = await m.o.first().boundingBox();
+      const o = m.theoChu
+        ? await m.o.first().evaluate((el) => {
+            const r = document.createRange();
+            r.selectNodeContents(el);
+            const b = r.getBoundingClientRect();
+            return b.width > 0 ? { x: b.x, y: b.y, width: b.width, height: b.height } : null;
+          })
+        : await m.o.first().boundingBox();
       if (!o) throw new Error(`[chup ${luot.nn}] ${ten}: không đo được vị trí của điểm ${i + 1} — phần tử chưa có trên trang.`);
       hop.push(o);
     }
@@ -851,7 +863,9 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
     await chup(luot, page, "23-lich-su-ban", [
       { o: nganSs.locator("dt").filter({ hasText: dung(t.catalogue_sheet.cot_sku) }), huong: "phai" },
       { o: mucSold.locator("p").first(), huong: "phai" },
-      { o: mucSold.locator("ol li").first(), huong: "phai" },
+      // Diem 2 va 3 cach nhau chua toi mot o so: diem 3 chi tu BEN PHAI, vao cuoi dong bo
+      // tich bang quyen admin (dong thu hai), de hai o so khong de len nhau.
+      { o: mucSold.locator("ol li").nth(1), huong: "trai", theoChu: true },
     ]);
     await page.keyboard.press("Escape");
     await page.unroute(laDaBan);
