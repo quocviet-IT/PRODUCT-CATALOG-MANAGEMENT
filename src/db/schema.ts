@@ -259,3 +259,58 @@ export const gopY = pgTable("gop_y", {
   anh: text("anh"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("gop_y_trang_thai_idx").on(t.trangThai, t.createdAt)]).enableRLS();
+
+/**
+ * NUT SOLD cua READY TO SHIP (04/12/2026): sale chot don mon nao thi tich mon do.
+ *
+ * Chi luu tren web — Vercel khong ghi duoc Google Sheet, va anh chot 03/12/2026 "sheet
+ * khong doi". Khoa theo SKU vi SKU la tung MON (mot Ma co the co nhieu mon cung mau).
+ * Thiet ke: docs/superpowers/specs/2026-12-03-ready-to-ship-sold-design.md
+ */
+export const hanhDongBan = pgEnum("hanh_dong_ban", ["tich", "bo_tich"]);
+
+/**
+ * Trang thai HIEN TAI, moi SKU mot dong. Bo tich KHONG xoa dong: dong giu so_lan_hoan_tac
+ * — xoa di la tra lai 3 luot cho mon do.
+ */
+export const sanSangDaBan = pgTable("san_sang_da_ban", {
+  /** SKU dung nhu o tren tab (mapper da cat khoang trang hai dau). */
+  sku: text("sku").primaryKey(),
+  /** Ma luc tich gan nhat — de doc lich su khi mon da roi tab. */
+  ma: text("ma"),
+  daBan: boolean("da_ban").notNull().default(false),
+  /**
+   * Nguoi dang giu dau da ban. NULL khi chua ban, hoac khi tai khoan do bi xoa sau nay
+   * — luc do khong ai khop id nua nen chi admin bo tich duoc.
+   */
+  nguoiBanId: uuid("nguoi_ban_id").references(() => users.id, { onDelete: "set null" }),
+  /** Chep luc tich, de con doc duoc khi tai khoan da bi xoa. */
+  nguoiBanTen: text("nguoi_ban_ten").notNull().default(""),
+  nguoiBanEmail: text("nguoi_ban_email").notNull().default(""),
+  banLuc: timestamp("ban_luc", { withTimezone: true }),
+  /** So lan bo tich KHONG phai admin, 0..3 — dem chung moi nguoi. */
+  soLanHoanTac: integer("so_lan_hoan_tac").notNull().default(0),
+  capNhatLuc: timestamp("cap_nhat_luc", { withTimezone: true }).notNull().defaultNow(),
+}).enableRLS();
+
+/** Moi lan tich / bo tich mot dong — khong sua, khong xoa. */
+export const sanSangNhatKyBan = pgTable("san_sang_nhat_ky_ban", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  sku: text("sku").notNull().references(() => sanSangDaBan.sku),
+  /** Chep luc ghi. */
+  ma: text("ma"),
+  hanhDong: hanhDongBan("hanh_dong").notNull(),
+  nguoiId: uuid("nguoi_id").references(() => users.id, { onDelete: "set null" }),
+  nguoiTen: text("nguoi_ten").notNull().default(""),
+  nguoiEmail: text("nguoi_email").notNull().default(""),
+  /** Bo tich bang quyen admin — khong tinh vao 3 luot. */
+  laAdmin: boolean("la_admin").notNull().default(false),
+  /** Lan bo tich thu may (1..3); NULL voi lan tich va lan admin. */
+  lanHoanTac: integer("lan_hoan_tac"),
+  /**
+   * clock_timestamp() chu khong phai now(): now() dung yen ca giao dich, nen hai dong ghi
+   * trong mot giao dich (test, hay sau nay mot thao tac gop) se cung moc va lich su mat
+   * thu tu. Ngoai test moi thao tac la mot giao dich rieng — hai ham cho cung ket qua.
+   */
+  luc: timestamp("luc", { withTimezone: true }).notNull().default(sql`clock_timestamp()`),
+}, (t) => [index("san_sang_nhat_ky_ban_sku_luc_idx").on(t.sku, t.luc)]).enableRLS();
