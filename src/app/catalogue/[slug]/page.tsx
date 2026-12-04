@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { slugHopLe } from "@/modules/catalogue-share/chia-se.model";
 import { timCatalogue } from "@/modules/catalogue-share/tim-catalogue.service";
 import { conMoDuoc } from "@/modules/catalogue-share/hieu-luc.model";
+import { anhGuiKem, duongDanAnhGuiKem } from "@/modules/catalogue-share/anh-gui-kem.model";
+import { gocYeuCau } from "@/lib/goc-yeu-cau";
 import { boChu } from "@/messages";
 import { NguonNgonNgu } from "@/messages/dung-chu";
 import { MoHopThoaiIn } from "./nut-in";
@@ -27,7 +29,18 @@ export async function generateMetadata(
   // Link da dong thi tieu de tab cung khong duoc mang ten catalogue: ten do
   // thuong co ten khach hang trong no.
   if (!c || !conMoDuoc(c.hetHanLuc, c.khoaLuc, new Date())) return { title: macDinh };
-  return { title: c.ten };
+  // Hinh xem truoc (04/12/2026): cung mot anh voi nut "Anh gui kem" cua sale. Chi khai
+  // khi link con mo — link da dong thi khong lo anh, cung nhu khong lo ten. URL phai
+  // tuyet doi, tren dung ten mien khach dang mo.
+  if (!anhGuiKem(c.noiDung)) return { title: c.ten };
+  const goc = await gocYeuCau();
+  return {
+    title: c.ten,
+    openGraph: {
+      title: c.ten,
+      images: [{ url: `${goc}${duongDanAnhGuiKem(c.slug)}`, type: "image/jpeg" }],
+    },
+  };
 }
 
 export default async function TrangKhachXem({
