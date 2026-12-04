@@ -125,7 +125,7 @@ describe("dauBanTrong", () => {
 describe("chuanHoaSku", () => {
   it("cat khoang trang hai dau, giu xuong dong o giua (SKU cap nhan gop mot dong)", () => {
     expect(chuanHoaSku(" 900001 ")).toBe("900001");
-    expect(chuanHoaSku("108763,\n108764")).toBe("108763,\n108764");
+    expect(chuanHoaSku("900101,\n900102")).toBe("900101,\n900102");
   });
 
   it.each([
@@ -148,7 +148,7 @@ describe("timMonTheoSku", () => {
     { dong: 5, sku: "900002" },
     { dong: 6, sku: "900002" },
     { dong: 7, sku: null },
-    { dong: 8, sku: "108763,\n108764" },
+    { dong: 8, sku: "900101,\n900102" },
   ];
 
   it("dung mot dong: tra mon do", () => {
@@ -161,7 +161,7 @@ describe("timMonTheoSku", () => {
   });
 
   it("so sanh y het — khong gop khoang trang hay xuong dong", () => {
-    expect(timMonTheoSku(ds, "108763,\n108764")).toEqual({ mon: ds[4] });
-    expect(timMonTheoSku(ds, "108763, 108764")).toEqual({ loi: "khong_con_tren_tab" });
+    expect(timMonTheoSku(ds, "900101,\n900102")).toEqual({ mon: ds[4] });
+    expect(timMonTheoSku(ds, "900101, 900102")).toEqual({ loi: "khong_con_tren_tab" });
   });
 });

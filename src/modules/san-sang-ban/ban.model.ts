@@ -122,7 +122,7 @@ const SKU_TOI_DA = 200;
 
 /**
  * SKU tu trinh duyet: phai la chuoi, cat khoang trang hai dau (nhu mapper), 1..200 ky tu.
- * KHONG gop khoang trang hay xuong dong o giua: "108763,\n108764" la MOT SKU (cap nhan).
+ * KHONG gop khoang trang hay xuong dong o giua: "900101,\n900102" la MOT SKU (cap nhan).
  */
 export function chuanHoaSku(tho: unknown): string | null {
   if (typeof tho !== "string") return null;

@@ -18,7 +18,7 @@ tích) 3 lần**. Mục đích: các sale nhìn vào là biết món đã có ng
 - DB chưa có chỗ lưu "ai bán món nào". Từ migration `0009` mọi bảng public bật RLS, không cấp
   quyền cho anon/authenticated; `tests/db/rls.test.ts` bắt mọi bảng mới phải `.enableRLS()`.
 - Một **Mã** có thể có nhiều món (cùng mẫu, khác chiếc); **SKU** là từng món (cặp nhẫn gộp một
-  dòng có SKU dạng "108763-108764" — vẫn là MỘT món). Cột SKU bắt buộc có trên tab nhưng ô
+  dòng có SKU dạng "900101-900102" — vẫn là MỘT món). Cột SKU bắt buộc có trên tab nhưng ô
   SKU của một dòng có thể trống.
 - Bấm dòng mở ngăn chi tiết (`NganTruot`, bắt click trên `[data-dong]`, bỏ qua `a` và
   `[data-chon]`). Người dùng: `getSessionUser()` → `{ id, email, fullName, mucQuyen }`; phân

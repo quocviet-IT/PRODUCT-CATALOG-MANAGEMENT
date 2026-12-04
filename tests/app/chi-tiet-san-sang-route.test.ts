@@ -115,13 +115,13 @@ describe("GET /api/catalogue-sheet/san-sang/[dong]", () => {
   });
 
   it("URL ngan dung (duongDanChiTietSanSang): SKU co dau phay va xuong dong van ra mon", async () => {
-    const cap = { ...ds[0], dongSheet: 12, ma: "D90012", sku: "108763,\n108764" };
+    const cap = { ...ds[0], dongSheet: 12, ma: "D90012", sku: "900101,\n900102" };
     layDanhSachSanSang.mockResolvedValue({ ds: [...ds, cap], luc: null, coTep: true });
     const res = await GET(new Request(`http://x${duongDanChiTietSanSang(12, cap.ma, cap.sku)}`), {
       params: Promise.resolve({ dong: "12" }),
     });
     expect(res.status).toBe(200);
-    expect(((await res.json()) as DuLieuChiTietSanSang).mon.sku).toBe("108763,\n108764");
+    expect(((await res.json()) as DuLieuChiTietSanSang).mon.sku).toBe("900101,\n900102");
   });
 
   it("muc Sold, mon chua ai tich: dau trong, lich su rong", async () => {

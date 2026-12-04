@@ -24,7 +24,7 @@
 - Components are tested with `renderToStaticMarkup(createElement(X, props, child))`. Never pass `children` inside the props object (lint rule `react/no-children-prop`). Client components that call `useChu()` need `vi.mock("@/messages/dung-chu", …)` (pattern in each test below).
 - `SO_LAN_HOAN_TAC_TOI_DA = 3` (undos per piece, counted across everyone; admin undos not counted).
 - Display time = Vietnam time, format `HH:mm dd/MM`, e.g. `"14:32 03/12"`, formatted on the server.
-- SKU from the browser: string, trimmed at both ends only, 1–200 characters. Internal newlines are kept (`"108763,\n108764"` is ONE SKU).
+- SKU from the browser: string, trimmed at both ends only, 1–200 characters. Internal newlines are kept (`"900101,\n900102"` is ONE SKU).
 - History in the drawer: newest first, at most 20 rows.
 - Refresh: on `visibilitychange`/`focus` when visible, and every `60_000` ms while visible.
 - Sold column sits immediately after the Mã column.
@@ -389,7 +389,7 @@ describe("dauBanTrong", () => {
 describe("chuanHoaSku", () => {
   it("cat khoang trang hai dau, giu xuong dong o giua (SKU cap nhan gop mot dong)", () => {
     expect(chuanHoaSku(" 900001 ")).toBe("900001");
-    expect(chuanHoaSku("108763,\n108764")).toBe("108763,\n108764");
+    expect(chuanHoaSku("900101,\n900102")).toBe("900101,\n900102");
   });
 
   it.each([
@@ -412,7 +412,7 @@ describe("timMonTheoSku", () => {
     { dong: 5, sku: "900002" },
     { dong: 6, sku: "900002" },
     { dong: 7, sku: null },
-    { dong: 8, sku: "108763,\n108764" },
+    { dong: 8, sku: "900101,\n900102" },
   ];
 
   it("dung mot dong: tra mon do", () => {
@@ -425,8 +425,8 @@ describe("timMonTheoSku", () => {
   });
 
   it("so sanh y het — khong gop khoang trang hay xuong dong", () => {
-    expect(timMonTheoSku(ds, "108763,\n108764")).toEqual({ mon: ds[4] });
-    expect(timMonTheoSku(ds, "108763, 108764")).toEqual({ loi: "khong_con_tren_tab" });
+    expect(timMonTheoSku(ds, "900101,\n900102")).toEqual({ mon: ds[4] });
+    expect(timMonTheoSku(ds, "900101, 900102")).toEqual({ loi: "khong_con_tren_tab" });
   });
 });
 ```
@@ -587,7 +587,7 @@ const SKU_TOI_DA = 200;
 
 /**
  * SKU tu trinh duyet: phai la chuoi, cat khoang trang hai dau (nhu mapper), 1..200 ky tu.
- * KHONG gop khoang trang hay xuong dong o giua: "108763,\n108764" la MOT SKU (cap nhan).
+ * KHONG gop khoang trang hay xuong dong o giua: "900101,\n900102" la MOT SKU (cap nhan).
  */
 export function chuanHoaSku(tho: unknown): string | null {
   if (typeof tho !== "string") return null;
