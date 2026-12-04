@@ -456,7 +456,10 @@ export const vi = {
     chep: "Chép link",
     da_chep: "Đã chép",
     chep_tin_nhan: "Chép tin nhắn",
-    chep_tin_nhan_goi_y: "Chép sẵn tin SMS tiếng Anh: tên Hung Phat, link và câu Reply STOP. Dán vào ứng dụng nhắn tin thay cho việc gửi mỗi cái link — nhà mạng Mỹ hay chặn tin chỉ có link.",
+    chep_tin_nhan_goi_y: "Chép sẵn tin SMS tiếng Anh: tên Hung Phat, link và câu Reply STOP. Dán vào ứng dụng nhắn tin thay cho việc gửi mỗi cái link — nhà mạng Mỹ hay chặn tin chỉ có link. Đính kèm thêm 1 ảnh (nút Ảnh gửi kèm) để tin tới nơi.",
+    anh_gui_kem: "Ảnh gửi kèm",
+    anh_gui_kem_goi_y: "Tải 1 ảnh sản phẩm của catalogue (JPEG) và chép sẵn tin nhắn. Dán tin vào ứng dụng nhắn tin rồi đính kèm ảnh: tin có ảnh thì nhà mạng Mỹ thường không chặn link.",
+    da_chep_tin_nhan: "Đã chép tin nhắn",
     in: "Tải PDF",
   },
   mau_giao_dien: {
