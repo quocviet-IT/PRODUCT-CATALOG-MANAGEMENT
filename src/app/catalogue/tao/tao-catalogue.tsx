@@ -95,6 +95,8 @@ export function TaoCatalogue() {
   const [dangTao, setDangTao] = useState(false);
   const [loiTao, setLoiTao] = useState<string | null>(null);
   const [slug, setSlug] = useState<string | null>(null);
+  // Catalogue vua luu co anh nao khong — may chu tra ve, xem taoCatalogue().
+  const [coAnh, setCoAnh] = useState(false);
 
   // Doc gio va nap du lieu trong MOT nhanh bat dong bo. Nhanh "gio rong" cung
   // di qua day chu khong goi setState thang trong than effect: goi dong bo o do
@@ -205,9 +207,10 @@ export function TaoCatalogue() {
       }
       // Lay ten do MAY CHU tra ve, khong tu dung lai o day: khi sale khong dat
       // ten thi ten la "Catalogue #<so>", ma so do chi co so du lieu biet.
-      const d = (await res.json()) as { slug: string; ten: string };
+      const d = (await res.json()) as { slug: string; ten: string; coAnh: boolean };
       // Gio da dung xong — khong xoa thi lan tao sau sale lai thay nguyen cai cu.
       datGio([]);
+      setCoAnh(d.coAnh === true);
       setSlug(d.slug);
     } catch {
       setLoiTao(t.chia_se.loi_tao);
@@ -226,7 +229,7 @@ export function TaoCatalogue() {
   if (trangThai === "loi-tai") {
     return <p className="text-sm text-hp-pink-strong">{t.chia_se.loi_tai_chon}</p>;
   }
-  if (slug !== null) return <DaXong slug={slug} khiDoiSlug={setSlug} />;
+  if (slug !== null) return <DaXong slug={slug} coAnh={coAnh} khiDoiSlug={setSlug} />;
   if (muc.length === 0) {
     return (
       <>
@@ -471,9 +474,11 @@ export function TaoCatalogue() {
 
 function DaXong({
   slug,
+  coAnh,
   khiDoiSlug,
 }: {
   slug: string;
+  coAnh: boolean;
   /** Doi ten link xong thi o link, nut chep, mo thu va tai PDF deu theo duong dan moi. */
   khiDoiSlug: (slugMoi: string) => void;
 }) {
@@ -525,7 +530,7 @@ function DaXong({
           {daChep ? t.chia_se.da_chep : t.chia_se.chep_link}
         </button>
         <NutChepTinNhan slug={slug} />
-        <NutAnhGuiKem slug={slug} />
+        <NutAnhGuiKem slug={slug} coAnh={coAnh} />
         <a href={`/catalogue/${slug}`} target="_blank" rel="noreferrer" className={NUT_PHU}>
           <ExternalLink {...ICON} />
           {t.chia_se.mo_thu}

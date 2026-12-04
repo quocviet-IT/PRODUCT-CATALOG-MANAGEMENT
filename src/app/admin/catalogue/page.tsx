@@ -209,7 +209,7 @@ export default async function TrangDanhSachCatalogue({
                       </Link>
                       <NutChep slug={c.slug} />
                       <NutChepTinNhan slug={c.slug} />
-                      <NutAnhGuiKem slug={c.slug} trangThai={c.trangThai} />
+                      <NutAnhGuiKem slug={c.slug} coAnh={c.soAnh > 0} trangThai={c.trangThai} />
                       <NutKhoa slug={c.slug} trangThai={c.trangThai} />
                       {/* ?in=1 mo san hop thoai in — duong nay chi sale dung,
                           link gui khach la link tran. */}

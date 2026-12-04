@@ -63,20 +63,25 @@ export function NutChepTinNhan({ slug }: { slug: string }) {
  * giu luu vao Anh hoac chia se — tai ve tren dien thoai thi tep nam trong ung dung Tep,
  * ung dung nhan tin kho tim.
  *
- * Link da khoa hay het han thi tuyen anh tra 404, nen nut tu an. Quyet dinh nam TRONG nut
- * de moi cho dat nut theo cung mot luat.
+ * Link da khoa hay het han, hoac catalogue khong co anh nao (sale bo chon het anh): tuyen
+ * anh tra 404, nen nut tu an — de hien thi may tinh bao "tai that bai", con dien thoai mo
+ * mot tab trang. Quyet dinh nam TRONG nut de moi cho dat nut theo cung mot luat; `coAnh`
+ * BAT BUOC de cho dat nut moi khong quen duoc.
  */
 export function NutAnhGuiKem({
   slug,
+  coAnh,
   trangThai = "mo",
 }: {
   slug: string;
+  /** Catalogue co it nhat mot anh — cung dieu kien voi anhGuiKem() khac null. */
+  coAnh: boolean;
   trangThai?: TrangThaiLink;
 }) {
   const t = useChu();
   const goc = useGocLink();
   const [xong, setXong] = useState(false);
-  if (trangThai !== "mo") return null;
+  if (trangThai !== "mo" || !coAnh) return null;
 
   const duongDan = duongDanAnhGuiKem(slug);
 

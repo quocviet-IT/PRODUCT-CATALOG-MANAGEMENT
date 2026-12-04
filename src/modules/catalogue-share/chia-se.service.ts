@@ -23,6 +23,7 @@ import {
 } from "./chia-se.model";
 import { docGiaoDien, type GiaoDienCatalogue } from "./giao-dien.model";
 import { hetHanTu, trangThaiLink, type TrangThaiLink } from "./hieu-luc.model";
+import { anhGuiKem } from "./anh-gui-kem.model";
 
 /**
  * Bang chu cai cua slug. Bo 0/O/1/I/l: slug nay duoc doc qua dien thoai va go
@@ -145,10 +146,13 @@ export async function taoCatalogue(
   giaoDien: GiaoDienCatalogue,
   ownerId: string | null,
   tenLink = "",
-): Promise<{ slug: string; ten: string }> {
+): Promise<{ slug: string; ten: string; coAnh: boolean }> {
   const nguon = await layNguonTheoMa(chon.map((c) => c.ma));
   const noiDung = dungNoiDung(nguon, chon);
   if (noiDung.muc.length === 0) throw new LoiCatalogueRong();
+  // Theo noi dung DA LUU chu khong theo cai trinh duyet gui len: may chu bo nhung anh
+  // khong co trong thu vien that. Man hinh vua tao dung no de an nut "Anh gui kem".
+  const coAnh = anhGuiKem(noiDung) !== null;
 
   // Ten RONG duoc phep luu nguyen: khong bia ten thay sale o day. Cho hien thi
   // se goi no theo so thu tu — xem tenHienThi().
@@ -179,9 +183,9 @@ export async function taoCatalogue(
     await db.update(catalogues).set({ slug }).where(eq(catalogues.id, moi.id));
   } catch (loi) {
     console.error(`[chia-se] khong dat duoc duong dan cho catalogue #${moi.so}:`, loi);
-    return { slug: duoi, ten: tenHienThi(moi.ten, moi.so) };
+    return { slug: duoi, ten: tenHienThi(moi.ten, moi.so), coAnh };
   }
-  return { slug, ten: tenHienThi(moi.ten, moi.so) };
+  return { slug, ten: tenHienThi(moi.ten, moi.so), coAnh };
 }
 
 function docDong(d: typeof catalogues.$inferSelect): CatalogueDaLuu | null {
