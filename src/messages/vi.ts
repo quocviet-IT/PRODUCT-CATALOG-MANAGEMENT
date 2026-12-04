@@ -391,7 +391,8 @@ export const vi = {
     da_ban: "Đã bán",
     dang_luu: "Đang lưu…",
     bo_tich: "Bỏ tích",
-    bo_tich_con: "Bỏ tích (còn {n})",
+    //  : dien thoai xuong dong thanh "Bo tich" / "(con 3)", khong tach "(con" khoi so.
+    bo_tich_con: "Bỏ tích (còn {n})",
     thieu_sku: "Thiếu SKU",
     thieu_sku_giai_thich: "Điền cột SKU trên tab Ready to ship để đánh dấu đã bán.",
     chi_nguoi_tich: "Chỉ người tích hoặc admin bỏ tích được.",

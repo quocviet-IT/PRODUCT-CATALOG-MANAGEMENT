@@ -372,7 +372,7 @@ export const en: BoChu = {
     da_ban: "Sold",
     dang_luu: "Saving…",
     bo_tich: "Undo",
-    bo_tich_con: "Undo ({n} left)",
+    bo_tich_con: "Undo ({n} left)",
     thieu_sku: "No SKU",
     thieu_sku_giai_thich: "Fill in the SKU column on the Ready to ship tab to mark this piece as sold.",
     chi_nguoi_tich: "Only the person who marked it, or an admin, can undo.",

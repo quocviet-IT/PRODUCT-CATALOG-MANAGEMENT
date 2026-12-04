@@ -67,7 +67,8 @@ export function BangSanSang({ ds, t }: { ds: DongSanSang[]; t: BoChu }) {
                 <td className={`${O_DU_LIEU} w-px`}>
                   {khoa === null ? (
                     // Quyet dinh 3b: khong ma thi khong gui khach duoc — noi ro cach sua.
-                    <span className={`block w-36 ${NHAN_NHO}`}>{t.san_sang.thieu_ma}</span>
+                    // Dien thoai: hep (w-20, xuong nhieu dong) de cot Sold con trong man hinh.
+                    <span className={`block w-20 sm:w-36 ${NHAN_NHO}`}>{t.san_sang.thieu_ma}</span>
                   ) : lap.has(d.dongSheet) ? (
                     <span
                       title={t.san_sang.cung_ma_giai_thich.replace("{ma}", d.ma ?? "")}

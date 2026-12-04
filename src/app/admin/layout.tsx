@@ -63,8 +63,9 @@ export default async function KhungQuanTri({ children }: { children: React.React
 
       {/* min-w-0: flex item mac dinh co min-width:auto nen KHONG chiu co nho hon
           noi dung. Thieu no thi bang rong day ca vung noi dung vuot man hinh va
-          toan trang truot ngang, thay vi bang tu cuon trong khung cua no. */}
-      <main className="min-w-0 flex-1 p-8">{children}</main>
+          toan trang truot ngang, thay vi bang tu cuon trong khung cua no.
+          Le ngang tren dien thoai = le cua header (px-5): them 24px cho bang (cot Sold). */}
+      <main className="min-w-0 flex-1 px-5 py-8 sm:p-8">{children}</main>
 
       {/* Tab NOI o mep phai, bam duoc o moi vi tri cuon — nen nam ngoai thanh
           dau trang (xem nut-gop-y.tsx). */}

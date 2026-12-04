@@ -17,6 +17,10 @@ import { useDauBan } from "./dau-ban";
  *
  * Moi lan bam deu hoi xac nhan bang hop thoai cua trinh duyet. Bam nut trong dong KHONG mo
  * ngan chi tiet: NganTruot bo qua click trong button.
+ *
+ * Dien thoai (duoi sm): bang tran khung nen moi cot lay be rong nho nhat cua no. O nay hep
+ * lai (6rem) va cho "ten · gio", "Bo tich (con n)" xuong dong, de cot Sold nam trong man
+ * hinh ma khong phai keo ngang (do bang Playwright 04/12/2026, khung 390px).
  */
 
 const NHAN_NHO = "text-[10px] uppercase tracking-[0.14em] text-hp-muted";
@@ -26,7 +30,7 @@ const NUT_SOLD =
   "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent " +
   "disabled:hover:text-hp-ink";
 const NUT_BO_TICH =
-  "whitespace-nowrap text-[11px] uppercase tracking-[0.14em] text-hp-muted " +
+  "text-left text-[11px] uppercase tracking-[0.14em] text-hp-muted sm:whitespace-nowrap " +
   "transition-colors duration-150 hover:text-hp-ink hover:underline " +
   "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:no-underline";
 
@@ -114,17 +118,17 @@ export function NutBan({ sku, ma }: { sku: string | null; ma: string | null }) {
       : t.san_sang.chi_nguoi_tich;
 
   return (
-    <div className="flex min-w-[7.5rem] flex-col items-start gap-1.5">
+    <div className="flex min-w-[6rem] flex-col items-start gap-1.5 sm:min-w-[7.5rem]">
       {dau.daBan ? (
         <>
           <span
             data-da-ban
-            className="bg-hp-ink px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-hp-foundation"
+            className="whitespace-nowrap bg-hp-ink px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] text-hp-foundation"
           >
             {t.san_sang.da_ban}
           </span>
           <span
-            className="whitespace-nowrap text-xs text-hp-body"
+            className="text-xs text-hp-body sm:whitespace-nowrap"
             title={dau.boTich === "khong" ? viSaoKhongBo : undefined}
           >
             {`${dau.ten} · ${dau.lucHienThi ?? ""}`}
