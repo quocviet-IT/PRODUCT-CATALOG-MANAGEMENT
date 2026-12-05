@@ -254,7 +254,7 @@ export default async function TrangCatalogueSheet({
       console.error("[catalogue-sheet] loi doc tab Ready to ship:", loi);
     }
     // Dau da ban (nut Sold, 04/12/2026): doc SAU tab, tuan tu (pool max: 1). Hong thi
-    // dauBan = null — bang van hien, nut Sold khoa kem dong bao loi.
+    // dauBan = null — bang van hien, o tich Sold khoa kem dong bao loi.
     const toi = await getSessionUser();
     let dauBan: DauBanXem[] | null = null;
     if (kq !== null && toi !== null) {

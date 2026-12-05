@@ -33,7 +33,7 @@ export function ManSanSang({
   kq: DanhSachSanSang;
   sp: Record<string, string | undefined>;
   t: BoChu;
-  /** Dau da ban cho nguoi dang xem; null = may chu doc hong (nut Sold khoa). */
+  /** Dau da ban cho nguoi dang xem; null = may chu doc hong (o tich Sold khoa). */
   dauBan: DauBanXem[] | null;
   laAdmin: boolean;
 }) {

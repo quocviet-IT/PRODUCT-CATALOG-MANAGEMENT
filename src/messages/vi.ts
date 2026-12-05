@@ -384,13 +384,13 @@ export const vi = {
     mo_anh_da_xu_ly: "Mở ảnh đã xử lý",
     chua_co_thu_muc: "Món này chưa điền cột “Hình đã xử lý”.",
     thu_muc_rong: "Thư mục “Hình đã xử lý” của món này chưa có ảnh.",
-    // Nut Sold (04/12/2026) — chu NOI BO. {mon} = "D90001 (SKU 900001)", {ten} = ten nguoi,
+    // O tich Sold (04/12/2026; 05/12/2026 nut Sold + nut Bo tich doi thanh MOT o tich kem chu
+    // Da ban) — chu NOI BO. {mon} = "D90001 (SKU 900001)", {ten} = ten nguoi,
     // {luc} = "14:32 03/12". Khong con gioi han so lan bo tich (04/12/2026).
     cot_sold: "Sold",
-    nut_sold: "Sold",
     da_ban: "Đã bán",
+    o_sold_nhan: "Đã bán: {mon}",
     dang_luu: "Đang lưu…",
-    bo_tich: "Bỏ tích",
     thieu_sku: "Thiếu SKU",
     thieu_sku_giai_thich: "Điền cột SKU trên tab Ready to ship để đánh dấu đã bán.",
     chi_nguoi_tich: "Chỉ người tích hoặc admin bỏ tích được.",

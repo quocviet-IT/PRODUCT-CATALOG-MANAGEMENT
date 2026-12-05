@@ -48,7 +48,7 @@ const MAC_DINH: HanhDongBan = {
 };
 
 type GiaTri = {
-  /** False khi chua doc duoc lan nao — nut Sold khoa. */
+  /** False khi chua doc duoc lan nao — o tich Sold khoa. */
   docDuoc: boolean;
   laAdmin: boolean;
   dauCua: (sku: string) => DauBanXem;

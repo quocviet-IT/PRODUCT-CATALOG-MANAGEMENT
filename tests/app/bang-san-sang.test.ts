@@ -107,7 +107,7 @@ describe("BangSanSang", () => {
         boTich: "khong",
       },
     ]);
-    expect(dem(html, `>${t.san_sang.nut_sold}</button>`)).toBe(conHang.length - 1);
+    expect(dem(html, 'data-o-sold="true"')).toBe(conHang.length);
     expect(dem(html, 'data-da-ban="true"')).toBe(1);
     expect(html).toContain(">Lan · 14:32 03/12</span>");
   });

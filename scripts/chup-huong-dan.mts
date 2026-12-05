@@ -785,7 +785,7 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
       { o: dongTk.getByRole("button", { name: new RegExp(`^(${thoat(nd.khoa)}|${thoat(nd.mo_khoa)})$`, "i") }), huong: "duoi" },
     ]);
 
-    // --- 22 + 23. Ready to ship va nut Sold (04/12/2026) ---
+    // --- 22 + 23. Ready to ship va o tich Sold (04/12/2026; o tich tu 05/12/2026) ---
     // Trang thai Sold la GIA, chan o mang: script KHONG bam Sold hay Bo tich, khong ghi gi
     // vao hai bang Sold. Trang that doc dau da ban o may chu (co the co ten nhan vien that),
     // nen phai phat visibilitychange de trang tai lai tu tuyen da bi chan — tai lai THAY
@@ -839,12 +839,18 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
     await cheBangSanSang(page, t);
     await page.mouse.move(0, 0);
     await page.waitForTimeout(500);
+    // O tich Sold (05/12/2026 thay nut Sold + Bo tich): o trong / o mo cua nguoi khac / o da
+    // tich cua minh. Cot Sold hep hon thoi con nut: ben phai o la chu "Da ban" roi toi cot
+    // Loai, nen o so dat BEN TRAI o tich (khoang trong giua cot Ma va cot Sold). Anh 1440px
+    // thu ve khung 768 thi khoang trong do hep hon o so + mui ten (~55px) -> cat khung toi het
+    // cot O chu cho anh to ra (do 05/12/2026: vi het cot O chu ~791px, en ~804px; cot Trong
+    // luong bat dau ~821px / ~837px).
     await chup(luot, page, "22-san-sang", [
       { o: page.getByRole("link", { name: dung(cs.xem_san_sang) }), huong: "trai" },
-      { o: dongChua.getByRole("button", { name: dung(ss.nut_sold) }), huong: "trai" },
-      { o: dongKhac.getByText(`${tenKhac} · ${LUC_KHAC}`), huong: "trai" },
-      { o: dongMinh.getByRole("button", { name: dung(ss.bo_tich) }), huong: "trai" },
-    ]);
+      { o: dongChua.locator("[data-o-sold] input[type=checkbox]"), huong: "phai" },
+      { o: dongKhac.locator("[data-o-sold] input[type=checkbox]"), huong: "phai" },
+      { o: dongMinh.locator("[data-o-sold] input[type=checkbox]"), huong: "phai" },
+    ], { x: 0, y: 0, width: 815, height: 640 });
 
     // Ngan chi tiet cua mon "chinh minh ban": muc Sold + lich su (gia, qua tuyen da chan).
     await page.setViewportSize({ width: RONG, height: 1100 });
