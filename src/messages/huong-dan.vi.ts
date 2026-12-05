@@ -294,13 +294,30 @@ export const HUONG_DAN_VI = {
     chu: [
       "Link của catalogue. Link mở được trong 90 ngày kể từ hôm tạo.",
       "Đổi tên link ngay tại đây nếu muốn — link cũ vẫn tự chuyển sang link mới.",
-      "Chép link rồi dán vào Zalo, iMessage, WhatsApp hoặc email gửi khách.",
+      "Chép link rồi dán vào Zalo, WhatsApp hoặc email gửi khách. Gửi bằng tin nhắn điện thoại (SMS) thì làm theo bước sau.",
       "Mở thử trong tab mới để xem đúng thứ khách thấy.",
       "Tải PDF mở bản in cùng hộp thoại in — chọn Lưu thành PDF. Khách mở link thì không thấy nút này.",
     ],
     meo: [
       "Nội dung được đóng băng lúc bấm Tạo link: bảng tính sửa về sau cũng không làm đổi cái khách đang xem. Muốn khách thấy dữ liệu mới thì tạo catalogue mới.",
       "Tạo xong, danh sách mẫu đã chọn được xoá để lần sau bắt đầu mới. Bấm Tạo catalogue khác để quay về danh sách mẫu.",
+    ],
+  },
+
+  // Buoc moi 05/12/2026: cach gui khach chot 04/12 (tin chi co link bi nha mang My chan).
+  gui_kem_anh: {
+    ten: "Gửi link bằng tin nhắn kèm ảnh",
+    mo_ta: "Tin nhắn điện thoại (SMS) chỉ có mỗi cái link thì nhà mạng Mỹ hay chặn, khách không nhận được; tin có kèm một ảnh thì thường tới nơi. Hai nút ngay sau Chép link chuẩn bị sẵn tin và ảnh cho anh.",
+    chu: [
+      "Chép tin nhắn: chép sẵn tin tiếng Anh gồm tên Hung Phat, link và câu Reply STOP to opt out (cách khách từ chối nhận tin). Dán vào ứng dụng nhắn tin thay cho việc gửi mỗi cái link.",
+      "Ảnh gửi kèm: tải về một ảnh sản phẩm (JPEG) và chép luôn tin nhắn trên. Trong ứng dụng nhắn tin, dán tin, đính kèm ảnh vừa tải rồi gửi.",
+    ],
+    meo: [
+      "Chỉ cần bấm Ảnh gửi kèm là có đủ tin lẫn ảnh. Nút đổi thành Đã chép tin nhắn là tin đã sẵn để dán.",
+      "Trên điện thoại, Ảnh gửi kèm mở ảnh ở tab mới: nhấn giữ ảnh để lưu vào thư viện ảnh, rồi đính kèm từ thư viện khi soạn tin.",
+      "Ảnh là ảnh chính của mẫu đầu tiên có ảnh trong catalogue — cũng là ảnh sản phẩm đầu tiên khách thấy khi mở link.",
+      "Link đã khoá hoặc hết hạn, hay catalogue không có ảnh nào, thì không có nút Ảnh gửi kèm.",
+      "Mỗi dòng ở mục Catalogue đã tạo cũng có hai nút này, để gửi lại khi cần.",
     ],
   },
 
@@ -345,6 +362,7 @@ export const HUONG_DAN_VI = {
       "Hiệu lực: Đang mở kèm số ngày còn lại, Đã khoá hoặc Hết hạn.",
       "Đổi tên link — link cũ đã gửi khách vẫn mở được.",
       "Chép lại link để gửi lần nữa, không cần tạo lại.",
+      "Ảnh gửi kèm (và Chép tin nhắn bên cạnh): gửi lại link bằng tin nhắn điện thoại có kèm ảnh — cách dùng như ở bước Gửi link bằng tin nhắn kèm ảnh.",
       "Khoá link: khách mở link sẽ thấy link không còn hiệu lực, ngay lập tức. Bấm Mở lại để mở lại.",
       "Tải PDF của catalogue này.",
     ],
@@ -424,6 +442,10 @@ export const HUONG_DAN_VI = {
     {
       hoi: "Làm sao gửi PDF cho khách?",
       dap: "Bấm Tải PDF ở màn hình vừa tạo xong hoặc ở Catalogue đã tạo. Hộp thoại in mở ra — chọn Lưu thành PDF (Save as PDF), lưu tệp rồi gửi tệp đó.",
+    },
+    {
+      hoi: "Gửi link qua tin nhắn điện thoại mà khách không nhận được?",
+      dap: "Nhà mạng Mỹ hay chặn tin nhắn chỉ có mỗi cái link. Bấm Ảnh gửi kèm — ở màn hình vừa tạo link hoặc ở dòng catalogue trong mục Catalogue đã tạo: nút tải về một ảnh sản phẩm và chép sẵn tin. Dán tin vào ứng dụng nhắn tin, đính kèm ảnh rồi gửi; tin có ảnh thì thường tới nơi.",
     },
     {
       hoi: "Đã tích chọn mẫu mà sang máy khác không thấy?",

@@ -32,8 +32,9 @@ import { COOKIE_NGON_NGU, NGON_NGU, NHAN_NGON_NGU, type NgonNgu } from "../src/m
  * roi vao cho trong — o so ve bang px cua KHUNG huong dan (rong 768) nen tren anh
  * 1440px no to gan gap doi. Soat bang mat tren chinh trang huong dan.
  *
- * Tai khoan tam va catalogue tam bi XOA trong finally. Script KHONG gui gop y nao, KHONG bam
- * Sold hay Bo tich (buoc 22/23 dung trang thai Sold gia, chan o mang).
+ * Tai khoan tam va catalogue tam bi XOA trong finally. Script KHONG gui gop y nao, KHONG tich
+ * hay bo tich o Sold (buoc 22/23 dung trang thai Sold gia, chan o mang), KHONG bam Chep tin
+ * nhan / Anh gui kem (buoc 24 chi chup).
  */
 
 const CONG = Number(process.env.CONG_CHUP ?? 3100);
@@ -108,13 +109,14 @@ const MAU = {
 
 type Huong = "trai" | "phai" | "tren" | "duoi";
 type Khung = { x: number; y: number; width: number; height: number };
-type Diem = { x: number; y: number; huong: Huong };
+type Diem = { x: number; y: number; huong: Huong; dai?: number };
 /**
  * `theoChu`: do hop cua CHU ben trong the chu khong phai hop cua the. Dung cho the khoi
  * (li, p) keo het be ngang: mep phai cua the nam tit ngoai le, mep phai cua chu moi la cho
  * can chi (04/12/2026).
+ * `dai`: do dai mui ten, px trang huong dan (mac dinh 24) — xem Diem trong anh-chu-thich.tsx.
  */
-type Moc = { o: Locator; huong: Huong; theoChu?: true };
+type Moc = { o: Locator; huong: Huong; theoChu?: true; dai?: number };
 
 // --- Tim theo chu cua bo chu ---------------------------------------------------------
 
@@ -175,8 +177,16 @@ function diemTu(o: Khung, khung: Khung, huong: Huong): Diem {
   };
 }
 
-/** Noi ghi anh va vi tri mui ten cua luot chup dang chay. */
-type Luot = { nn: NgonNgu; thuMuc: string; diem: Record<string, Diem[]> };
+/**
+ * Noi ghi anh va vi tri mui ten cua luot chup dang chay. `hop` = khung cat + hop do cua
+ * tung moc (px trang), chi ghi ra dia khi dat CHUP_GHI_HOP (xem cuoi chupMotNgonNgu).
+ */
+type Luot = {
+  nn: NgonNgu;
+  thuMuc: string;
+  diem: Record<string, Diem[]>;
+  hop: Record<string, { khung: Khung; hop: Khung[] }>;
+};
 
 async function chup(luot: Luot, page: Page, ten: string, moc: Moc[], khungCat?: Khung): Promise<void> {
   const khungNhin = page.viewportSize();
@@ -217,9 +227,10 @@ async function chup(luot: Luot, page: Page, ten: string, moc: Moc[], khungCat?: 
     if (d.x < 0 || d.x > 100 || d.y < 0 || d.y > 100) {
       throw new Error(`[chup ${luot.nn}] ${ten}: điểm ${i + 1} rơi ngoài ảnh (x=${d.x}%, y=${d.y}%).`);
     }
-    diem.push(d);
+    diem.push(moc[i].dai === undefined ? d : { ...d, dai: moc[i].dai });
   }
   luot.diem[ten] = diem;
+  luot.hop[ten] = { khung, hop: sau };
   console.log(`  [${luot.nn}] ${ten}.png  ${(anh.byteLength / 1024).toFixed(0)} KB  ${diem.length} điểm`);
 }
 
@@ -343,7 +354,8 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
   const cs = t.catalogue_sheet;
   const ch = t.chia_se;
   const gd = t.mau_giao_dien;
-  const luot: Luot = { nn, thuMuc: nn === "vi" ? THU_MUC_GOC : join(THU_MUC_GOC, nn), diem: {} };
+  const ds = t.danh_sach_catalogue;
+  const luot: Luot = { nn, thuMuc: nn === "vi" ? THU_MUC_GOC : join(THU_MUC_GOC, nn), diem: {}, hop: {} };
   await mkdir(luot.thuMuc, { recursive: true });
 
   const ctx = await trinhDuyet.newContext({
@@ -405,7 +417,9 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
       { o: page.getByRole("button", { name: dau(cs.cot_mau) }), huong: "tren" },
       // O "Den", so ben PHAI: dat duoi o "Tu" thi o so de len nhan kieu xem (tieng Anh dai hon).
       { o: page.locator("#tl_den"), huong: "trai" },
-      { o: page.getByRole("link", { name: dung(cs.xem_luoi) }), huong: "trai" },
+      // So TREN tab Luoi anh: ngay ben phai no la tab READY TO SHIP (04/12/2026), o so dat
+      // canh tab thi de mat tab do.
+      { o: page.getByRole("link", { name: dung(cs.xem_luoi) }), huong: "duoi" },
       { o: page.locator("thead th").filter({ hasText: dung(cs.cot_ma_mau) }), huong: "duoi" },
     ]);
 
@@ -606,9 +620,22 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
     await oAnh(ids[1]).locator('input[type="checkbox"]').uncheck();
     // Chua ~130px phia tren the cho o so 1 dat tren dong dem anh.
     await cuonToi(page, the1, 140);
+    // Cho moi anh dang nam trong khung nhin tai xong, ke ca anh nho o danh sach Thu tu phia
+    // tren the: luot tieng Viet 05/12/2026 chup ra mot o anh trong.
+    await page.waitForFunction(
+      () => [...document.images]
+        .filter((i) => {
+          const r = i.getBoundingClientRect();
+          return r.width > 0 && r.bottom > 0 && r.top < window.innerHeight;
+        })
+        .every((i) => i.complete),
+      null,
+      { timeout: 30_000 },
+    );
     await page.waitForTimeout(800);
     await chup(luot, page, "13-anh-mau", [
-      { o: the1.getByText(khuon(ch.dem_anh_chon, { n: "\\d+", t: "\\d+" })).first(), huong: "duoi" },
+      // Mui ten 16: mui ten 24 day o so len cham anh nho cua dong Thu tu ngay tren the (05/12/2026).
+      { o: the1.getByText(khuon(ch.dem_anh_chon, { n: "\\d+", t: "\\d+" })).first(), huong: "duoi", dai: 16 },
       { o: oAnh(ids[1]).locator('input[type="checkbox"]'), huong: "trai" },
       // So ben TRAI the anh dau (le khung): ben phai nhan thi o so de len dong mo ta phia tren.
       { o: the1.getByText(ch.anh_chinh, { exact: true }), huong: "phai" },
@@ -662,6 +689,24 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
       { o: page.getByRole("link", { name: co(ch.tai_pdf_sale) }).first(), huong: "tren" },
     ], { x: 0, y: 0, width: RONG, height: 620 });
 
+    // --- 24. Gui link bang tin nhan kem anh (05/12/2026) --- cung man hinh voi 15, cat sat
+    // khung ket qua cho hai nut to ro. O so dat TREN nut (duoi): dat duoi thi che hang nut
+    // thu hai (Tai PDF / Tao catalogue khac ...). Mui ten 16: mui ten 24 day o so len de vien
+    // duoi o link.
+    const khungXong = page.locator("div.max-w-2xl")
+      .filter({ has: page.getByRole("button", { name: co(ch.chep_link) }) }).first();
+    const hopXong = await khungXong.boundingBox();
+    if (!hopXong) throw new Error(`[chup ${nn}] 24-gui-kem-anh: không đo được khung kết quả`);
+    await chup(luot, page, "24-gui-kem-anh", [
+      { o: page.getByRole("button", { name: dung(ds.chep_tin_nhan) }), huong: "duoi", dai: 16 },
+      { o: page.getByRole("link", { name: dung(ds.anh_gui_kem) }), huong: "duoi", dai: 16 },
+    ], {
+      x: Math.floor(hopXong.x - 64),
+      y: Math.floor(hopXong.y - 40),
+      width: Math.ceil(hopXong.width + 128),
+      height: Math.ceil(hopXong.height + 72),
+    });
+
     // --- 16 + 17. Trang khach --- (catalogue TAM, xoa trong finally; anh khong in duong dan)
     const khach = await ctx.newPage();
     await khach.setViewportSize({ width: RONG, height: 1600 });
@@ -690,7 +735,6 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
     await khach.close();
 
     // --- 18. Catalogue da tao ---
-    const ds = t.danh_sach_catalogue;
     await page.goto(`${GOC}/admin/catalogue`, { waitUntil: "networkidle" });
     await page.locator("tbody tr").first().waitFor();
     await page.locator("table").first().evaluate((bang, a) => {
@@ -707,14 +751,26 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
     }, { ten: [...m.tenDanhSach], email: EMAIL_MINH_HOA });
     await page.waitForTimeout(200);
     const dongDau = page.locator("tbody tr").first();
+    const nutChep = dongDau.getByRole("button", { name: co(ds.chep) });
+    const nutPdf = dongDau.getByRole("link", { name: co(ds.in) });
+    const hopChep = await nutChep.first().boundingBox();
+    const hopPdf = await nutPdf.first().boundingBox();
+    if (!hopChep || !hopPdf) throw new Error(`[chup ${nn}] 18-danh-sach: không đo được nút Chép link / Tải PDF`);
+    // Tu 05/12/2026 cot Thao tac co them Chep tin nhan + Anh gui kem nen chat hon:
+    // - cot Hieu luc dich sang trai, nam ngay duoi cuoi nhan o tim -> o so 1 dat ben phai O
+    //   NHAP (dat canh nhan nhu truoc thi de len o so 2);
+    // - cot Noi dung sat ten -> o so 3 mui ten ngan, mui ten thuong de len chu so dau o do;
+    // - tieng Anh: Tai PDF xuong dong hai, ngay duoi nut Mo -> o so 7 mui ten dai, dua len
+    //   khoang trong phia tren bang thay vi de len tieu de cot Thao tac va sat o so 4.
+    const pdfXuongDong = hopPdf.y >= hopChep.y + hopChep.height;
     await chup(luot, page, "18-danh-sach", [
-      // NHAN o tim: dat canh o nhap thi chong len o so 2 cua cot Hieu luc.
-      { o: page.locator('label[for="q"]'), huong: "trai" },
+      { o: page.locator("#q"), huong: "trai" },
       { o: page.locator("thead th").nth(3), huong: "duoi" },
-      { o: dongDau.getByRole("button", { name: co(ch.doi_ten_link) }), huong: "trai" },
-      { o: dongDau.getByRole("button", { name: co(ds.chep) }), huong: "duoi" },
+      { o: dongDau.getByRole("button", { name: co(ch.doi_ten_link) }), huong: "trai", dai: 12 },
+      { o: nutChep, huong: "duoi" },
+      { o: dongDau.getByRole("link", { name: dung(ds.anh_gui_kem) }), huong: "duoi" },
       { o: dongDau.getByRole("button", { name: co(ds.khoa) }), huong: "duoi" },
-      { o: dongDau.getByRole("link", { name: co(ds.in) }), huong: "duoi" },
+      { o: nutPdf, huong: "duoi", ...(pdfXuongDong ? { dai: 60 } : {}) },
     ]);
 
     // --- 19. Gop y (mo ra de chup, KHONG gui) ---
@@ -839,12 +895,12 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
     await cheBangSanSang(page, t);
     await page.mouse.move(0, 0);
     await page.waitForTimeout(500);
-    // O tich Sold (05/12/2026 thay nut Sold + Bo tich): o trong / o mo cua nguoi khac / o da
-    // tich cua minh. Cot Sold hep hon thoi con nut: ben phai o la chu "Da ban" roi toi cot
-    // Loai, nen o so dat BEN TRAI o tich (khoang trong giua cot Ma va cot Sold). Anh 1440px
-    // thu ve khung 768 thi khoang trong do hep hon o so + mui ten (~55px) -> cat khung toi het
-    // cot O chu cho anh to ra (do 05/12/2026: vi het cot O chu ~791px, en ~804px; cot Trong
-    // luong bat dau ~821px / ~837px).
+    // O tich Sold (05/12/2026 thay nut Sold + Bo tich; chieu cung ngay bo luon chu canh o):
+    // o trong / o mo cua nguoi khac / o da tich cua minh. O so dat BEN TRAI o tich (khoang
+    // trong giua cot Ma va cot Sold), giu nhu bo anh da duyet sang 05/12. Anh 1440px thu ve
+    // khung 768 thi khoang trong do hep hon o so + mui ten (~55px) -> cat khung toi het cot
+    // O chu cho anh to ra (do 05/12/2026: vi het cot O chu ~791px, en ~804px; cot Trong luong
+    // bat dau ~821px / ~837px). Doi chu trong cot Sold thi do lai vung cat nay.
     await chup(luot, page, "22-san-sang", [
       { o: page.getByRole("link", { name: dung(cs.xem_san_sang) }), huong: "trai" },
       { o: dongChua.locator("[data-o-sold] input[type=checkbox]"), huong: "phai" },
@@ -880,6 +936,15 @@ async function chupMotNgonNgu(trinhDuyet: Browser, nn: NgonNgu): Promise<void> {
 
     await writeFile(join(luot.thuMuc, "diem.json"), JSON.stringify(luot.diem, null, 2) + "\n", "utf8");
     console.log(`  [${nn}] diem.json — vị trí mũi tên, đo từ chính trang\n`);
+    // CHUP_GHI_HOP=<thu muc NGOAI kho ma>: ghi them khung cat + hop do cua tung moc, de chinh
+    // mui ten hay vung cat sau khi chup ma khong phai chup lai (moi luot chup dung tai khoan
+    // tam tren co so du lieu that). Khong commit tep nay.
+    const ghiHop = process.env.CHUP_GHI_HOP;
+    if (ghiHop) {
+      await mkdir(ghiHop, { recursive: true });
+      await writeFile(join(ghiHop, `hop-${nn}.json`), JSON.stringify(luot.hop, null, 2) + "\n", "utf8");
+      console.log(`  [${nn}] hop-${nn}.json — hộp đo từng điểm, ghi vào ${ghiHop}\n`);
+    }
   } finally {
     await ctx.close();
   }

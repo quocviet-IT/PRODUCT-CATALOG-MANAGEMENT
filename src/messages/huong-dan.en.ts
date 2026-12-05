@@ -293,13 +293,29 @@ export const HUONG_DAN_EN: BoChu["huong_dan"] = {
     chu: [
       "The catalogue's link. It works for 90 days from today.",
       "Rename the link here if you like — the old link still redirects to the new one.",
-      "Copy link, then paste it into Zalo, iMessage, WhatsApp or an email.",
+      "Copy link, then paste it into Zalo, WhatsApp or an email. To send it as a phone text (SMS), follow the next step.",
       "Open it in a new tab to see exactly what your customer sees.",
       "Download PDF opens the print view and the print dialog — choose Save as PDF. Customers opening the link never see this button.",
     ],
     meo: [
       "The contents are frozen when you press Create customer link: later spreadsheet edits do not change what your customer sees. To show new data, create a new catalogue.",
       "After creating, your selection is cleared so the next catalogue starts fresh. Press Create another catalogue to go back to the models.",
+    ],
+  },
+
+  gui_kem_anh: {
+    ten: "Text the link with a photo",
+    mo_ta: "US carriers often block a phone text (SMS) that is only a link, so the customer never gets it; a text with one photo attached usually gets through. The two buttons right after Copy link prepare the text and the photo for you.",
+    chu: [
+      "Copy text message: copies a ready-made English text with the Hung Phat name, the link and Reply STOP to opt out (how the customer can stop texts). Paste it into your texting app instead of sending the link alone.",
+      "Photo to attach: downloads one product photo (JPEG) and copies the same text. In your texting app, paste the text, attach the photo you just downloaded and send.",
+    ],
+    meo: [
+      "Photo to attach alone gives you both the text and the photo. When the button changes to Message copied, the text is ready to paste.",
+      "On a phone, Photo to attach opens the photo in a new tab: press and hold it to save it to your photos, then attach it from your photo library when you write the text.",
+      "The photo is the main image of the first model with photos in the catalogue — the first product photo your customer sees when opening the link.",
+      "If the link is locked or expired, or the catalogue has no photos, there is no Photo to attach button.",
+      "Every row under Catalogues has these two buttons too, so you can send a link again.",
     ],
   },
 
@@ -344,6 +360,7 @@ export const HUONG_DAN_EN: BoChu["huong_dan"] = {
       "Status: Active with the days left, Locked or Expired.",
       "Rename link — the old link you sent keeps working.",
       "Copy the link again to resend it, no need to recreate it.",
+      "Photo to attach (and Copy text message next to it): send the link again as a phone text with a photo — the same as in the step Text the link with a photo.",
       "Lock link: anyone opening it sees that the link is no longer active, immediately. Press Unlock to open it again.",
       "Download the PDF of this catalogue.",
     ],
@@ -423,6 +440,10 @@ export const HUONG_DAN_EN: BoChu["huong_dan"] = {
     {
       hoi: "How do I send a PDF?",
       dap: "Press Download PDF on the result screen or under Catalogues. The print dialog opens — choose Save as PDF, save the file and send it.",
+    },
+    {
+      hoi: "I texted the link but my customer never got it?",
+      dap: "US carriers often block a text that is only a link. Press Photo to attach — on the screen right after you create the link, or on the catalogue's row under Catalogues: it downloads one product photo and copies a ready-made text. Paste the text into your texting app, attach the photo and send; a text with a photo usually gets through.",
     },
     {
       hoi: "I ticked models but they are gone on another computer?",

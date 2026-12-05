@@ -85,6 +85,7 @@ function cacPhan(t: BoChu): Phan[] {
         { anh: "13-anh-mau", nd: h.anh_mau },
         { anh: "14-xem-truoc", nd: h.xem_truoc },
         { anh: "15-tao-link", nd: h.tao_link },
+        { anh: "24-gui-kem-anh", nd: h.gui_kem_anh },
       ],
     },
     {
@@ -107,7 +108,7 @@ function cacPhan(t: BoChu): Phan[] {
   ];
 }
 
-type ViTri = { x: number; y: number; huong: Diem["huong"] };
+type ViTri = { x: number; y: number; huong: Diem["huong"]; dai?: number };
 
 /**
  * Vi tri mui ten cua MOT bo anh, do tu chinh trang luc chup va ghi ra diem.json cua thu

@@ -25,23 +25,33 @@ export type Diem = {
    * nam ben PHAI diem do. Chon huong sao cho o so roi vao cho trong cua anh.
    */
   huong?: "trai" | "phai" | "tren" | "duoi";
+  /**
+   * Do dai mui ten, px tren trang huong dan; mac dinh 24, it nhat 12 (dau mui ten da dai
+   * 8px). Ngan lai khi o so se de len chu, anh hay vien o ngay canh; dai ra khi phai dua o so
+   * vuot qua mot hang chu toi cho trong (anh 13, 18, 24 — 05/12/2026).
+   */
+  dai?: number;
 };
+
+const DAI_MAC_DINH = 24;
+const DAI_TOI_THIEU = 12;
 
 /**
  * Moi huong can ba thu khop nhau: chieu xep (mui ten truoc hay so truoc), goc
  * xoay cua mui ten, va cach keo ca cum ra khoi diem cham.
+ *
+ * Mui ten DOC: svg ngang xoay 90 do van giu khung dai x 12 nam ngang, nen dau mui ten lo
+ * ra ngoai khung va de len chinh chu no dang chi (soat anh huong dan 12/09/2026). Khung
+ * boc 12 x dai cho kich thuoc bang dung hinh sau khi xoay.
  */
 const KIEU: Record<
   NonNullable<Diem["huong"]>,
-  { xep: string; xoay: string; keo: string; khung: string }
+  { xep: string; xoay: string; keo: string; doc: boolean }
 > = {
-  trai: { xep: "flex-row", xoay: "rotate-0", keo: "-translate-y-1/2", khung: "h-3 w-6" },
-  phai: { xep: "flex-row-reverse", xoay: "rotate-180", keo: "-translate-x-full -translate-y-1/2", khung: "h-3 w-6" },
-  // Mui ten DOC: svg ngang xoay 90 do van giu khung 24x12 nam ngang, nen dau mui ten lo
-  // ra 6px ngoai khung va de len chinh chu no dang chi (soat anh huong dan 12/09/2026).
-  // Khung boc 12x24 cho kich thuoc bang dung hinh sau khi xoay.
-  tren: { xep: "flex-col", xoay: "rotate-90", keo: "-translate-x-1/2", khung: "h-6 w-3" },
-  duoi: { xep: "flex-col-reverse", xoay: "-rotate-90", keo: "-translate-x-1/2 -translate-y-full", khung: "h-6 w-3" },
+  trai: { xep: "flex-row", xoay: "rotate-0", keo: "-translate-y-1/2", doc: false },
+  phai: { xep: "flex-row-reverse", xoay: "rotate-180", keo: "-translate-x-full -translate-y-1/2", doc: false },
+  tren: { xep: "flex-col", xoay: "rotate-90", keo: "-translate-x-1/2", doc: true },
+  duoi: { xep: "flex-col-reverse", xoay: "-rotate-90", keo: "-translate-x-1/2 -translate-y-full", doc: true },
 };
 
 export function AnhChuThich({
@@ -61,18 +71,24 @@ export function AnhChuThich({
 
         {diem.map((d, i) => {
           const k = KIEU[d.huong ?? "trai"];
+          const dai = Math.max(DAI_TOI_THIEU, Math.round(d.dai ?? DAI_MAC_DINH));
           return (
             <span
               key={i}
               style={{ left: `${d.x}%`, top: `${d.y}%` }}
               className={`absolute flex items-center ${k.xep} ${k.keo}`}
             >
-              <span aria-hidden className={`flex shrink-0 items-center justify-center ${k.khung}`}>
+              <span
+                aria-hidden
+                className="flex shrink-0 items-center justify-center"
+                style={k.doc ? { width: 12, height: dai } : { width: dai, height: 12 }}
+              >
                 <svg
-                  viewBox="0 0 24 12"
-                  className={`h-3 w-6 shrink-0 fill-hp-pink drop-shadow-[0_0_2px_rgba(255,255,255,0.9)] ${k.xoay}`}
+                  viewBox={`0 0 ${dai} 12`}
+                  style={{ width: dai, height: 12 }}
+                  className={`shrink-0 fill-hp-pink drop-shadow-[0_0_2px_rgba(255,255,255,0.9)] ${k.xoay}`}
                 >
-                  <path d="M0 6 L8 1 L8 4 L24 4 L24 8 L8 8 L8 11 Z" />
+                  <path d={`M0 6 L8 1 L8 4 L${dai} 4 L${dai} 8 L8 8 L8 11 Z`} />
                 </svg>
               </span>
               <span
