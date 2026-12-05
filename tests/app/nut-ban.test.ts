@@ -59,7 +59,19 @@ function oTich(html: string): string {
   return m[0] ?? "";
 }
 
-describe("NutBan — o tich Sold (05/12/2026: nut Sold doi thanh o tich kem chu Da ban)", () => {
+/**
+ * Phan trong the <label data-o-sold> ngoai o tich. 05/12/2026 chieu anh bo chu canh o ("chi
+ * de o tich"): phan nay phai rong khi khong dang luu.
+ */
+function chuCanhO(html: string): string {
+  const mo = html.indexOf("<label");
+  expect(mo).toBeGreaterThanOrEqual(0);
+  expect(html.slice(mo, html.indexOf(">", mo))).toContain("data-o-sold");
+  const trong = html.slice(html.indexOf(">", mo) + 1, html.indexOf("</label>", mo));
+  return trong.replace(oTich(html), "");
+}
+
+describe("NutBan — o tich Sold (05/12/2026: nut Sold doi thanh o tich, khong chu canh o)", () => {
   it("dong thieu SKU: chu Thieu SKU kem cach sua, khong co o tich", () => {
     const html = ve({ sku: null });
     expect(html).toContain(`>${c.thieu_sku}</span>`);
@@ -68,14 +80,15 @@ describe("NutBan — o tich Sold (05/12/2026: nut Sold doi thanh o tich kem chu 
     expect(html).not.toContain("data-o-sold");
   });
 
-  it("chua ai tich: o trong bam duoc, chu Da ban canh o, khong nut nao", () => {
+  it("chua ai tich: chi mot o trong bam duoc, khong chu canh o, khong nut nao", () => {
     const html = ve();
     const o = oTich(html);
     expect(o).not.toContain('checked=""');
     expect(o).not.toContain('disabled=""');
+    // Khong con chu canh o: ten cho trinh doc man hinh nam het o aria-label.
     expect(o).toContain(`aria-label="${c.o_sold_nhan.replace("{mon}", "D90001 (SKU 900001)")}"`);
     expect(html).toContain('data-o-sold="true"');
-    expect(html).toContain(`>${c.da_ban}</span>`);
+    expect(chuCanhO(html)).toBe("");
     expect(html).not.toContain("data-da-ban");
     expect(html).not.toContain("<button");
   });
@@ -86,7 +99,7 @@ describe("NutBan — o tich Sold (05/12/2026: nut Sold doi thanh o tich kem chu 
     expect(o).toContain('checked=""');
     expect(o).not.toContain('disabled=""');
     expect(html).toContain('data-da-ban="true"');
-    expect(html).toContain(`>${c.da_ban}</span>`);
+    expect(chuCanhO(html)).toBe("");
     expect(html).toContain(">Lan · 14:32 03/12</span>");
     expect(html).not.toContain("<button");
     expect(html).not.toContain(`title="${c.chi_nguoi_tich}"`);
@@ -103,6 +116,7 @@ describe("NutBan — o tich Sold (05/12/2026: nut Sold doi thanh o tich kem chu 
     const o = oTich(khac);
     expect(o).toContain('checked=""');
     expect(o).toContain('disabled=""');
+    expect(chuCanhO(khac)).toBe("");
     expect(khac).toContain('title="Chỉ người tích hoặc admin bỏ tích được."');
     expect(khac).toContain(">Lan · 14:32 03/12</span>");
   });

@@ -368,7 +368,6 @@ export const en: BoChu = {
     chua_co_thu_muc: "The “Hình đã xử lý” column is empty for this piece.",
     thu_muc_rong: "The “Hình đã xử lý” folder for this piece has no photos yet.",
     cot_sold: "Sold",
-    da_ban: "Sold",
     o_sold_nhan: "Sold: {mon}",
     dang_luu: "Saving…",
     thieu_sku: "No SKU",

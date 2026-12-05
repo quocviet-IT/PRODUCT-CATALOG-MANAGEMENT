@@ -113,10 +113,10 @@ export const HUONG_DAN_VI = {
 
   san_sang: {
     ten: "Mục Ready to ship và ô tích Sold",
-    mo_ta: "Ready to ship là những món đang có sẵn, lấy từ tab Catalogue - OL Ready to ship của bảng tính. Ở trang Catalogue Online, bấm READY TO SHIP để xem. Chốt bán món nào thì tích vào ô Đã bán ở món đó: sale sau mở ra biết ngay món đã có người bán, ai bán, để tư vấn khách cho đúng.",
+    mo_ta: "Ready to ship là những món đang có sẵn, lấy từ tab Catalogue - OL Ready to ship của bảng tính. Ở trang Catalogue Online, bấm READY TO SHIP để xem. Chốt bán món nào thì tích vào ô ở cột Sold của món đó: sale sau mở ra biết ngay món đã có người bán, ai bán, để tư vấn khách cho đúng.",
     chu: [
       "Bấm READY TO SHIP (cạnh BẢNG và LƯỚI ẢNH) để mở danh sách món có sẵn.",
-      "Món chưa bán có ô Đã bán còn trống ở cột Sold. Tích vào ô, đọc hộp xác nhận rồi bấm OK: món được đánh dấu đã bán, kèm tên anh và giờ tích.",
+      "Món chưa bán có ô tích còn trống ở cột Sold. Tích vào ô, đọc hộp xác nhận rồi bấm OK: món được đánh dấu đã bán, kèm tên anh và giờ tích.",
       "Món người khác đã bán: ô đã tích nhưng mờ, kèm tên người bán và giờ. Ô mờ không bấm được — chỉ người đã tích hoặc quản trị bỏ tích được.",
       "Món chính anh đã tích: bấm lại vào ô để bỏ tích khi lỡ tích nhầm hoặc khách đổi ý. Bỏ tích bao nhiêu lần cũng được.",
     ],

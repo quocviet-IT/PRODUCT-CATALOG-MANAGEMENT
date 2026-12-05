@@ -8,9 +8,10 @@ import { useDauBan } from "./dau-ban";
 
 /**
  * O Sold cua mot dong READY TO SHIP (04/12/2026). Chi o nay la client — bang van la server
- * component. 05/12/2026 anh doi nut Sold + nut Bo tich thanh MOT o tich kem chu "Da ban":
- * da ban thi tich vao. Ba dang: thieu SKU (chu mo, khong o), chua ban (o trong), da ban (o
- * da tich + ten · gio).
+ * component. 05/12/2026 anh doi nut Sold + nut Bo tich thanh MOT o tich: da ban thi tich vao.
+ * Chieu cung ngay anh bo luon chu "Da ban" canh o ("chi de o tich") — tieu de cot da ghi
+ * Sold; ten cho trinh doc man hinh nam o aria-label. Ba dang: thieu SKU (chu mo, khong o),
+ * chua ban (o trong), da ban (o da tich + ten · gio).
  *
  * O da tich bam lai = bo tich, chi khi NGUOI XEM duoc bo (nguoi tich hoac admin); nguoi khac
  * thay o mo, khong bam duoc, re chuot hien ly do. Moi lan doi deu hoi xac nhan bang hop thoai
@@ -19,8 +20,8 @@ import { useDauBan } from "./dau-ban";
  * tra o ve trang thai cu cho toi khi may chu tra loi — tich xong o trong lai roi moi tich
  * (thay tren trinh duyet 05/12/2026).
  *
- * Bam o (hay chu Da ban) trong dong KHONG mo ngan chi tiet: NganTruot bo qua click trong
- * [data-o-sold]. data-da-ban chi co khi da ban: dong to nen bang has-[[data-da-ban]].
+ * Bam o (ca phan dem quanh o) trong dong KHONG mo ngan chi tiet: NganTruot bo qua click
+ * trong [data-o-sold]. data-da-ban chi co khi da ban: dong to nen bang has-[[data-da-ban]].
  *
  * Dien thoai (duoi sm): bang tran khung nen moi cot lay be rong nho nhat cua no. O nay hep
  * lai (6rem) va cho "ten · gio" xuong dong, de cot Sold nam trong man hinh ma khong phai
@@ -133,7 +134,9 @@ export function NutBan({ sku, ma }: { sku: string | null; ma: string | null }) {
         data-da-ban={hien.tich || undefined}
         title={khongDuocBo ? t.san_sang.chi_nguoi_tich : undefined}
         className={
-          "inline-flex items-center gap-2 py-1 text-[11px] uppercase tracking-[0.14em] whitespace-nowrap " +
+          // Dem ngang 6px (bu bang le am): vung bam rong hon o 16px ma o khong xe dich.
+          "-mx-1.5 inline-flex items-center gap-2 px-1.5 py-1 text-[11px] uppercase " +
+          "tracking-[0.14em] whitespace-nowrap " +
           (khoa ? "cursor-not-allowed text-hp-muted" : "cursor-pointer text-hp-ink")
         }
       >
@@ -146,7 +149,8 @@ export function NutBan({ sku, ma }: { sku: string | null; ma: string | null }) {
           aria-describedby={khongDuocBo ? idLyDo : undefined}
           className={O_TICH}
         />
-        <span>{dangGui ? t.san_sang.dang_luu : t.san_sang.da_ban}</span>
+        {/* Chi hien LUC dang luu: binh thuong canh o khong co chu nao. */}
+        {dangGui && <span>{t.san_sang.dang_luu}</span>}
       </label>
       {hien.hienTen && (
         <span
