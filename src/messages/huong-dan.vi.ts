@@ -112,19 +112,19 @@ export const HUONG_DAN_VI = {
   },
 
   san_sang: {
-    ten: "Mục Ready to ship và nút Sold",
-    mo_ta: "Ready to ship là những món đang có sẵn, lấy từ tab Catalogue - OL Ready to ship của bảng tính. Ở trang Catalogue Online, bấm READY TO SHIP để xem. Chốt bán món nào thì bấm Sold ở món đó: sale sau mở ra biết ngay món đã có người bán, ai bán, để tư vấn khách cho đúng.",
+    ten: "Mục Ready to ship và ô tích Sold",
+    mo_ta: "Ready to ship là những món đang có sẵn, lấy từ tab Catalogue - OL Ready to ship của bảng tính. Ở trang Catalogue Online, bấm READY TO SHIP để xem. Chốt bán món nào thì tích vào ô Đã bán ở món đó: sale sau mở ra biết ngay món đã có người bán, ai bán, để tư vấn khách cho đúng.",
     chu: [
-      "Bấm READY TO SHIP (cạnh TABLE và IMAGE GRID) để mở danh sách món có sẵn.",
-      "Món chưa bán có nút Sold. Bấm Sold, đọc hộp xác nhận rồi bấm OK: món được đánh dấu đã bán, kèm tên anh và giờ bấm.",
-      "Món người khác đã bán: hiện nhãn Đã bán, tên người bán và giờ. Không có nút Bỏ tích — chỉ người đã tích hoặc quản trị bỏ được.",
-      "Món chính anh đã tích có nút Bỏ tích: bấm khi lỡ tích nhầm hoặc khách đổi ý. Bỏ tích bao nhiêu lần cũng được.",
+      "Bấm READY TO SHIP (cạnh BẢNG và LƯỚI ẢNH) để mở danh sách món có sẵn.",
+      "Món chưa bán có ô Đã bán còn trống ở cột Sold. Tích vào ô, đọc hộp xác nhận rồi bấm OK: món được đánh dấu đã bán, kèm tên anh và giờ tích.",
+      "Món người khác đã bán: ô đã tích nhưng mờ, kèm tên người bán và giờ. Ô mờ không bấm được — chỉ người đã tích hoặc quản trị bỏ tích được.",
+      "Món chính anh đã tích: bấm lại vào ô để bỏ tích khi lỡ tích nhầm hoặc khách đổi ý. Bỏ tích bao nhiêu lần cũng được.",
     ],
     meo: [
       "Sold chỉ lưu trên hệ thống, không sửa bảng tính. Món đã bán vẫn nằm trong danh sách (dòng đổi nền cho dễ nhận ra) và vẫn chọn vào catalogue được.",
       "Trạng thái Sold tự cập nhật mỗi phút và mỗi khi anh quay lại tab trình duyệt, nên thấy ngay món đồng nghiệp vừa bán.",
-      "Món chưa có SKU trên bảng tính hiện chữ Thiếu SKU thay cho nút Sold — điền cột SKU rồi đợi vài phút.",
-      "Hai người bấm Sold cùng một món gần như cùng lúc: người bấm trước được ghi, người sau thấy báo món đã bán bởi ai, lúc nào.",
+      "Món chưa có SKU trên bảng tính hiện chữ Thiếu SKU thay cho ô tích — điền cột SKU rồi đợi vài phút.",
+      "Hai người tích cùng một món gần như cùng lúc: người tích trước được ghi, người sau thấy báo món đã bán bởi ai, lúc nào.",
     ],
   },
 
@@ -430,15 +430,15 @@ export const HUONG_DAN_VI = {
       dap: "Danh sách đang chọn lưu trên trình duyệt của máy đang dùng. Sang máy khác, đổi trình duyệt hay xoá dữ liệu trình duyệt thì phải tích lại.",
     },
     {
-      hoi: "Lỡ bấm Sold nhầm món thì sao?",
-      dap: "Bấm Bỏ tích ngay ở món đó, trong cột Sold. Người đã tích bỏ tích bao nhiêu lần cũng được.",
+      hoi: "Lỡ tích Sold nhầm món thì sao?",
+      dap: "Bấm lại vào ô đã tích ở món đó, trong cột Sold, để bỏ tích. Người đã tích bỏ tích bao nhiêu lần cũng được.",
     },
     {
-      hoi: "Đồng nghiệp đã bấm Sold một món mà khách của tôi vẫn muốn mua?",
+      hoi: "Đồng nghiệp đã tích Sold một món mà khách của tôi vẫn muốn mua?",
       dap: "Hỏi người đã bán — tên và giờ hiện ngay trên dòng đó. Nếu món chưa thật sự bán, người đó bỏ tích; người đó vắng thì nhờ quản trị. Sale khác không bỏ tích được món người khác đã tích.",
     },
     {
-      hoi: "Vì sao có món không có nút Sold?",
+      hoi: "Vì sao có món không có ô tích Sold?",
       dap: "Món đó chưa có SKU trên tab Ready to ship của bảng tính, nên ô Sold hiện chữ Thiếu SKU. Điền SKU, đợi vài phút rồi tải lại trang.",
     },
     {

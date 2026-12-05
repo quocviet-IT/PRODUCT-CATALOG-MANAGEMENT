@@ -111,19 +111,19 @@ export const HUONG_DAN_EN: BoChu["huong_dan"] = {
   },
 
   san_sang: {
-    ten: "Ready to ship and the Sold button",
-    mo_ta: "Ready to ship lists the pieces in stock now, read from the Catalogue - OL Ready to ship tab of the spreadsheet. On Catalogue Online, press READY TO SHIP to see them. When you close a sale on a piece, press Sold on it: the next salesperson who opens the list knows at once that it is sold, and by whom, and advises the customer correctly.",
+    ten: "Ready to ship and the Sold tick box",
+    mo_ta: "Ready to ship lists the pieces in stock now, read from the Catalogue - OL Ready to ship tab of the spreadsheet. On Catalogue Online, press READY TO SHIP to see them. When you close a sale on a piece, tick its Sold box: the next salesperson who opens the list knows at once that it is sold, and by whom, and advises the customer correctly.",
     chu: [
       "Press READY TO SHIP (next to TABLE and IMAGE GRID) to open the list of pieces in stock.",
-      "A piece not yet sold has a Sold button. Press Sold, read the confirmation and press OK: the piece is marked sold with your name and the time.",
-      "A piece someone else sold shows Sold, their name and the time. There is no Undo button — only the person who marked it or an admin can undo.",
-      "A piece you marked has an Undo button: press it if you marked it by mistake or the customer changed their mind. You can undo as many times as needed.",
+      "A piece not yet sold has an empty Sold box in the Sold column. Tick it, read the confirmation and press OK: the piece is marked sold with your name and the time.",
+      "A piece someone else sold shows a ticked but greyed-out box, their name and the time. A greyed box cannot be clicked — only the person who ticked it or an admin can untick it.",
+      "A piece you ticked: click the box again to untick it if you ticked it by mistake or the customer changed their mind. You can untick as many times as needed.",
     ],
     meo: [
       "Sold is kept in the system only; the spreadsheet does not change. A sold piece stays in the list (its row changes background so it is easy to spot) and can still go into a catalogue.",
       "Sold marks refresh every minute and whenever you come back to the browser tab, so you see at once what colleagues just sold.",
-      "A piece with no SKU on the spreadsheet shows No SKU instead of the Sold button — fill in the SKU column, then wait a few minutes.",
-      "If two people press Sold on the same piece at almost the same moment, the first press is kept; the second sees who sold it and when.",
+      "A piece with no SKU on the spreadsheet shows No SKU instead of the tick box — fill in the SKU column, then wait a few minutes.",
+      "If two people tick the same piece at almost the same moment, the first tick is kept; the second sees who sold it and when.",
     ],
   },
 
@@ -429,15 +429,15 @@ export const HUONG_DAN_EN: BoChu["huong_dan"] = {
       dap: "Your selection is stored in the browser on the computer you used. On another computer or browser, or after clearing browser data, tick them again.",
     },
     {
-      hoi: "I pressed Sold on the wrong piece. What now?",
-      dap: "Press Undo on that piece, in the Sold column. The person who marked it can undo as many times as needed.",
+      hoi: "I ticked Sold on the wrong piece. What now?",
+      dap: "Click the ticked box on that piece again, in the Sold column, to untick it. The person who ticked it can untick as many times as needed.",
     },
     {
-      hoi: "A colleague marked a piece Sold but my customer still wants it?",
-      dap: "Ask the colleague who sold it — their name and the time show on that row. If the piece is not really sold, they undo it; if they are away, ask an admin. Other salespeople cannot undo a piece someone else marked.",
+      hoi: "A colleague ticked a piece Sold but my customer still wants it?",
+      dap: "Ask the colleague who sold it — their name and the time show on that row. If the piece is not really sold, they untick it; if they are away, ask an admin. Other salespeople cannot untick a piece someone else ticked.",
     },
     {
-      hoi: "Why do some pieces have no Sold button?",
+      hoi: "Why do some pieces have no Sold tick box?",
       dap: "The piece has no SKU on the Ready to ship tab of the spreadsheet, so the Sold cell shows No SKU. Fill in the SKU, wait a few minutes and reload the page.",
     },
     {
